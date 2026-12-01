@@ -1613,6 +1613,9 @@ body.still .ava.rkring.rt4{animation:none}
 .gc-quick button{border:1px solid var(--hair);background:var(--well);color:inherit;border-radius:99px;padding:5px 11px;font-size:12px;cursor:pointer;transition:border-color .2s,transform .2s var(--ease)}
 .gc-quick button:hover{border-color:var(--accent);transform:translateY(-1px)}
 .gchat[hidden],.lobby-card[hidden]{display:none}
+.chat-clr{border:1px solid color-mix(in srgb,#ff5b5b 55%,var(--hair));background:color-mix(in srgb,#ff5b5b 10%,transparent);color:#ff8080;border-radius:99px;padding:5px 12px;font:700 11.5px var(--display);cursor:pointer;align-self:flex-end}
+.chat-clr:hover{background:color-mix(in srgb,#ff5b5b 22%,transparent)}.chat-clr[hidden]{display:none}
+.lobby-h .chat-clr{margin-left:auto}.lobby-h:has(.chat-clr:not([hidden]))>span{display:none}
 </style>
 </head>
 <body>
@@ -2144,7 +2147,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 77 · 1 Dec";
+const BUILD="Build 79 · 1 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==1){S.admin=false;S.av=1;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -2866,7 +2869,7 @@ function applySettings(){
   boards.forEach(b=>b.refresh());
   store.set("settings",S);
   $("#themeBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9c0-1.7-1.4-3-3-3h-2.200a2 2 0 0 1-1.400-3.400A2 2 0 0 0 13 3z"/><circle cx="7.500" cy="11.500" r="1"/><circle cx="10" cy="7.500" r="1"/><circle cx="8.500" cy="15.500" r="1"/></svg><span>Theme: '+THEMES[S.theme][0]+"</span>";
-  $("#adminBtn").innerHTML=IC.lock+"<span>"+(S.admin?"Lock admin":"Admin")+"</span>";$("#fabBox").hidden=!S.admin;
+  $("#adminBtn").innerHTML=IC.lock+"<span>"+(S.admin?"Lock admin":"Admin")+"</span>";$("#fabBox").hidden=!S.admin;try{chatRender();}catch(e){}
   if($("#animBtn"))$("#animBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span>'+(S.anim?"Animations on":"Animations off")+"</span>";
   $("#soundBtn").innerHTML=(S.sound?IC.sound+"<span>Sound on</span>":IC.mute+"<span>Sound off</span>");
   netPush();
@@ -4208,7 +4211,7 @@ function autoStep(){
 function autoToggle(){
   AUTO.on=!AUTO.on;AUTO.key="";autoLabel();
   if(!AUTO.on){H.id++;ASF.stop();toast("Auto play is off.");return;}
-  toast(P.mode==="game"&&P.pvp&&!P.over?"Auto play does not run in same-screen friend games.":P.online&&P.mode==="game"&&!P.over?"Auto play is on. Online games with admin help are unrated for both players.":"Auto play is on. It plays your moves, and bot games count for your rating.");
+  toast(P.mode==="game"&&P.pvp&&!P.over?"Auto play does not run in same-screen friend games.":P.online&&P.mode==="game"&&!P.over?"Auto play is on. It plays your moves, and the result counts for your rating.":"Auto play is on. It plays your moves, and bot games count for your rating.");
   autoStep();
 }
 function adminKey(){
@@ -4273,9 +4276,8 @@ function finish(result,reason){
     if(!P.pvp&&!P.online){const s=STATS[P.bot.id]||(STATS[P.bot.id]={w:0,l:0,d:0});s[outcome==="win"?"w":outcome==="loss"?"l":"d"]++;store.set("stats",STATS);}
     recorded=true;
     if(!P.pvp||P.online){
-      // admin help counts as a real rated result against bots; against a real person it stays unrated so nobody loses rating to an engine
-      if((P.assisted||P.oppAs)&&P.online)P.rec.unrated=P.assisted?"admin tools were used against a person":"admin tools were used in this game";
-      else{const sc=outcome==="win"?1:outcome==="loss"?0:0.5,be=myElo();if(P.online)rateGame(P.online.elo||800,110,sc);else rateGame(P.bot.elo,0,sc);rankAfterGame(P.rec,be,sc);}
+      // admin help counts as a normal rated result, against bots and against people online
+      {const sc=outcome==="win"?1:outcome==="loss"?0:0.5,be=myElo();if(P.online)rateGame(P.online.elo||800,110,sc);else rateGame(P.bot.elo,0,sc);rankAfterGame(P.rec,be,sc);}
     }else P.rec.unrated="friend game";
     store.set("history",HISTORY);applySettings();
   }
@@ -4577,7 +4579,15 @@ const netMe=()=>NET.peers.find(p=>p.sameTab);
 const netElo=p=>{const e=p&&p.presence?+p.presence.elo:0;return e>=100&&e<=4000?Math.round(e):800;};
 const netName=p=>{const n=p&&p.presence&&typeof p.presence.name==="string"?p.presence.name.slice(0,18).trim():"";return n||"Player";};
 // ---------- chat: each player publishes their last few messages; everyone merges what they see ----------
-const CHAT={mine:[],lobby:[],game:[],seen:{},gid:null,last:0,ready:false};
+const CHAT={mine:[],lobby:[],game:[],seen:{},gid:null,last:0,ready:false,clr:null,clrSeen:{},arm:0};
+// admin: wipe every chat (lobby and games) for everyone who is online. Each player's copy of the site drops what it holds when it sees the signal.
+function chatWipe(){CHAT.lobby=[];CHAT.game=[];CHAT.mine=[];}
+function chatClear(btn){
+  if(!S.admin)return;
+  if(!netMe()||!NET.room){toast("Connect to the online lobby first.");return;}
+  if(Date.now()-CHAT.arm>4000){CHAT.arm=Date.now();if(btn){const t=btn.textContent;btn.textContent="Click again to delete for everyone";setTimeout(()=>{btn.textContent=t;},4000);}return;}
+  CHAT.arm=0;CHAT.clr=Date.now();chatWipe();netPush();chatRender(true);toast("All chats were deleted for everyone online.");
+}
 function chatSend(text,game){
   text=String(text||"").replace(/\s+/g," ").trim().slice(0,160);if(!text||S.chat===false)return false;
   const me=netMe();if(!me||!NET.room){toast("Chat works once you are connected to the online lobby.");return false;}
@@ -4590,6 +4600,10 @@ function chatSend(text,game){
 function chatTake(){
   const me=netMe();if(!me)return;let got=false;const now=Date.now();
   if(P.online&&CHAT.gid!==P.online.gid){CHAT.gid=P.online.gid;CHAT.game=[];got=true;}
+  for(const p of NET.peers){
+    const c=p.presence&&p.presence.clr;if(p.sameTab||typeof c!=="number"||CHAT.clrSeen[p.peer+c])continue;CHAT.clrSeen[p.peer+c]=1;
+    const had=CHAT.lobby.length+CHAT.game.length+CHAT.mine.length;chatWipe();got=true;if(had){netPush();if(CHAT.ready)toast("An admin deleted all chats.");}
+  }
   for(const p of NET.peers){
     if(p.sameTab)continue;const ch=p.presence&&p.presence.ch;if(!Array.isArray(ch))continue;
     for(const m of ch.slice(-8)){
@@ -4608,12 +4622,13 @@ function chatRender(mine){
   const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
   const rows=a=>a.map(m=>`<div class="cm${m.me?" me":""}"><b>${esc(m.me?"You":m.n)}</b><span>${esc(m.x)}</span><time>${hm(m.t)}</time></div>`).join("");
   const fill=(el,a,empty)=>{if(!el)return;const stick=mine||el.scrollHeight-el.scrollTop-el.clientHeight<60;el.innerHTML=a.length?rows(a):`<p class="cm-empty">${empty}</p>`;if(stick)el.scrollTop=el.scrollHeight;};
+  $$(".chat-clr").forEach(b=>{b.hidden=!S.admin;});
   const g=$("#gChat");if(g){const on=!!P.online&&P.mode==="game"&&S.chat!==false;g.hidden=!on;if(on){$("#gcIn").placeholder="Message "+P.online.name;fill($("#gChatList"),CHAT.game,"Say hello to "+esc(P.online.name)+". Only the two of you see this chat.");}}
   const lc=$("#lobChatCard");if(lc){lc.hidden=S.chat===false;fill($("#lobChat"),CHAT.lobby,"No messages yet. Say hello to everyone in the lobby.");}
 }
 function netPush(){
   if(!NET.room)return;
-  const b=NET.pub;NET.room.presence({name:(S.name||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine}).catch(()=>{});
+  const b=NET.pub;NET.room.presence({name:(S.name||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine,clr:CHAT.clr}).catch(()=>{});
 }
 // When the site runs on its own server (not inside Claude) the lobby comes from that server: one event stream in, small presence posts out.
 const LOBBY="https://tempo-chess-8m6g.onrender.com/";
@@ -4679,8 +4694,8 @@ function netAccept(p,inv){
   const o={peer:p.peer,name:netName(p),elo:netElo(p),gid:p.peer+"-"+inv.t,color:inv.c?0:8,t0:Date.now()};
   b.acc={to:p.peer,t:inv.t};b.inv=null;b.rm=null;b.g={opp:p.peer,gid:o.gid,c:o.color,m:""};netPush();startOnline(o);
 }
-function netMoves(){if(!P.online||!NET.pub.g)return;NET.pub.g=Object.assign({},NET.pub.g,{m:P.game.moves.join(" ")},P.assisted?{as:1}:{});netPush();}
-function netResult(result,reason){if(!NET.pub.g)return;NET.pub.g=Object.assign({},NET.pub.g,{m:P.game.moves.join(" "),res:{r:result,w:String(reason).slice(0,40)}},P.assisted?{as:1}:{});netPush();}
+function netMoves(){if(!P.online||!NET.pub.g)return;NET.pub.g=Object.assign({},NET.pub.g,{m:P.game.moves.join(" ")});netPush();}
+function netResult(result,reason){if(!NET.pub.g)return;NET.pub.g=Object.assign({},NET.pub.g,{m:P.game.moves.join(" "),res:{r:result,w:String(reason).slice(0,40)}});netPush();}
 function netAbandon(){
   if(P.online&&!P.over&&P.mode==="game"&&NET.pub.g){NET.pub.g=Object.assign({},NET.pub.g,{res:{r:P.color===0?"0-1":"1-0",w:"resignation"}});netPush();}
   if(P.online||NET.pub.g){P.online=null;NET.pub.g=null;NET.pub.acc=null;NET.gone=0;setTimeout(netPush,P.over?0:1500);}
@@ -4722,7 +4737,6 @@ function netSync(){
       if(P.online&&p.peer===P.online.peer&&P.mode==="game"){
         const og=pr.g;
         if(og&&og.gid===P.online.gid){
-          if(og.as)P.oppAs=true;
           const theirs=typeof og.m==="string"&&og.m?og.m.split(" "):[],mine=P.game.moves;
           if(!P.over&&theirs.length>mine.length&&theirs.length<700&&mine.every((u,i)=>theirs[i]===u)){
             for(let i=mine.length;i<theirs.length&&!P.over;i++){
@@ -4802,7 +4816,7 @@ function netRender(){
   if(!$("#netSearch")){
     el.innerHTML=`<div class="card lobby-me"><div class="field"><label for="netName">Your name in the lobby</label><input id="netName" class="txt" maxlength="18" placeholder="Type your name" autocomplete="off" spellcheck="false"></div><div class="field"><span>You play</span><div class="seg" id="netColor"></div></div><div id="netMeLine"></div></div>
 <div class="card lobby-card"><div class="lobby-h"><b><i class="livedot"></i>Players online</b><span class="muted num" id="netCount"></span></div><div class="field" id="netSearchBox" hidden><input id="netSearch" class="txt" style="font-weight:400" placeholder="Search by name" autocomplete="off" aria-label="Search players by name"></div><div id="netList"></div></div>
-<div class="card lobby-card" id="lobChatCard"><div class="lobby-h"><b>Lobby chat</b><span class="muted">Everyone online can read this</span></div><div class="gc-list lob" id="lobChat" aria-live="polite"></div><form class="gc-form" id="lobForm"><input id="lobIn" class="txt" maxlength="160" placeholder="Say something to everyone" autocomplete="off" aria-label="Lobby message"><button class="btn primary" type="submit">Send</button></form></div>
+<div class="card lobby-card" id="lobChatCard"><div class="lobby-h"><b>Lobby chat</b><span class="muted">Everyone online can read this</span><button type="button" class="chat-clr" hidden>Delete all chats for everyone</button></div><div class="gc-list lob" id="lobChat" aria-live="polite"></div><form class="gc-form" id="lobForm"><input id="lobIn" class="txt" maxlength="160" placeholder="Say something to everyone" autocomplete="off" aria-label="Lobby message"><button class="btn primary" type="submit">Send</button></form></div>
 <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:14px"><div class="roomhead"><b>Rooms</b><span class="muted">Create a room and share its code, or join a friend’s room.</span></div><div class="roomrow"><input id="netCode" class="txt" maxlength="6" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button class="btn primary" data-net="joinroom">Join</button></div><div class="roomrow two"><button class="btn" data-net="mkroom">Create open room</button><button class="btn" data-net="mkpriv">Create private room</button></div><div id="netRoom"></div></div>`;
     $("#lobForm").onsubmit=e=>{e.preventDefault();const i=$("#lobIn");if(chatSend(i.value,false))i.value="";};chatRender(true);
     const ni=$("#netName");ni.value=S.name&&S.name!=="Guest"?S.name:"";
@@ -4975,7 +4989,7 @@ function buildShell(){
             <div class="bubble"><div class="ava" id="sayAva"></div><div class="say" id="say" aria-live="polite"></div></div>
             <div><div class="status" id="status"><i class="led"></i><span id="statusText"></span></div><div class="muted" id="openName" style="font-size:13px;margin:4px 0 0 20px" hidden></div></div>
             <div class="moves" id="moves"></div>
-            <div class="gchat" id="gChat" hidden><div class="gc-list" id="gChatList" aria-live="polite"></div><div class="gc-quick" id="gcQuick"><button type="button">Good luck!</button><button type="button">Nice move</button><button type="button">Good game</button><button type="button">Thanks</button></div><form class="gc-form" id="gcForm"><input id="gcIn" class="txt" maxlength="160" autocomplete="off" aria-label="Message your opponent"><button class="btn primary" type="submit">Send</button></form></div>
+            <div class="gchat" id="gChat" hidden><button type="button" class="chat-clr" hidden>Delete all chats for everyone</button><div class="gc-list" id="gChatList" aria-live="polite"></div><div class="gc-quick" id="gcQuick"><button type="button">Good luck!</button><button type="button">Nice move</button><button type="button">Good game</button><button type="button">Thanks</button></div><form class="gc-form" id="gcForm"><input id="gcIn" class="txt" maxlength="160" autocomplete="off" aria-label="Message your opponent"><button class="btn primary" type="submit">Send</button></form></div>
             <div><div class="mvnav" id="mvNav" hidden><button class="btn" data-v="first" title="Go to the start" aria-label="Go to the start">⏮</button><button class="btn" data-v="prev" title="One move back (left arrow)">◀ Back</button><span class="num" id="mvPos"></span><button class="btn" data-v="next" title="One move forward (right arrow)">Next ▶</button><button class="btn" data-v="last" title="Return to the latest move" aria-label="Return to the latest move">⏭</button></div><div class="mvnote" id="mvNote" hidden>You are only looking. Nothing changes in the game.</div></div>
             <div><div class="controls" id="liveRow"><button class="btn" id="undoBtn">${IC.undo}Undo</button><button class="btn" id="restartBtn">${IC.restart}Restart</button><button class="btn danger" id="resignBtn">${IC.flag}Resign</button></div>
               <div class="controls" id="onlineRow" hidden style="grid-template-columns:1fr 1fr"><button class="btn primary" data-end="lobby">Online lobby</button><button class="btn" data-end="review">Review</button></div>
@@ -5062,6 +5076,7 @@ function wire(){
   $("#colorSeg").onclick=e=>{const b=e.target.closest("button");if(b){S.color=b.dataset.v;store.set("settings",S);renderSetup();}};
   $("#tcSeg").onclick=e=>{const b=e.target.closest("button");if(b){S.tc=b.dataset.v;store.set("settings",S);renderSetup();}};
   $("#startBtn").onclick=startGame;
+  document.addEventListener("click",e=>{const b=e.target.closest(".chat-clr");if(b)chatClear(b);});
   $("#gcForm").onsubmit=e=>{e.preventDefault();const i=$("#gcIn");if(chatSend(i.value,true))i.value="";};
   $("#gcQuick").addEventListener("click",e=>{const b=e.target.closest("button");if(b)chatSend(b.textContent,true);});
   $("#ranksBody").addEventListener("click",e=>{const b=e.target.closest("[data-skin]");if(!b||b.disabled)return;S.board=b.dataset.skin;applySettings();renderRanks();toast("Board skin applied.");});
