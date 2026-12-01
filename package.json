@@ -1,0 +1,9 @@
+{
+  "name": "tempo-chess",
+  "version": "1.0.0",
+  "description": "Tempo Chess: a single-page chess site with a small live server for online rooms",
+  "private": true,
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
