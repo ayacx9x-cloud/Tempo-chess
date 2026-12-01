@@ -1478,6 +1478,8 @@ body.still .livedot{animation:none}
 #chalBar .cb-t small{color:var(--muted)}
 @keyframes chalin{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (max-width:560px){#chalBar{flex-wrap:wrap;justify-content:center;width:calc(100vw - 20px)}#chalBar .cb-t{flex:1 1 60%}#chalBar .btn{flex:1 1 40%;justify-content:center}}
+
+.lk{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2009,7 +2011,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 74 · 1 Dec";
+const BUILD="Build 75 · 1 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==1){S.admin=false;S.av=1;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -2649,7 +2651,7 @@ function countUp(host){$$("[data-count]",host).forEach(e=>{const to=+e.dataset.c
 function homeNet(){
   const el=$("#dNet"),badge=$("#dOnline");if(!el)return;const others=NET.state==="on"?NET.peers.filter(p=>!p.sameTab):[];
   if(badge){badge.hidden=!others.length;badge.textContent=others.length;}
-  if(NET.state!=="on"){el.innerHTML=`<div class="d-empty">${NET.state==="connecting"||NET.state==="off"?"Connecting to the lobby":"Online play works on the hosted site. A file opened straight from your computer has no connection to other players."}</div>`;return;}
+  if(NET.state!=="on"){el.innerHTML=`<div class="d-empty">${NET.state==="connecting"||NET.state==="off"?"Connecting to the lobby":"Could not reach the online server."}</div>`;return;}
   el.innerHTML=others.length?`<div class="d-peers">${others.slice(0,6).map(p=>`<div class="d-peer"><div class="ava" style="background:#f0a04b;color:#3a2206">${esc(netName(p).charAt(0).toUpperCase())}</div><div><b>${esc(netName(p))}</b><small class="num">${netElo(p)} Elo${p.presence&&p.presence.g&&!p.presence.g.res?" · in a game":""}</small></div></div>`).join("")}</div><button class="btn primary" data-go="online" style="margin-top:12px">Open the lobby</button>`:'<div class="d-empty">Nobody else has the page open right now. Create a room and send a friend the code.</div><button class="btn" data-go="online" style="margin-top:12px">Create a room</button>';
 }
 function renderHome(){
@@ -4337,30 +4339,52 @@ function netPush(){
   const b=NET.pub;NET.room.presence({name:(S.name||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm}).catch(()=>{});
 }
 // When the site runs on its own server (not inside Claude) the lobby comes from that server: one event stream in, small presence posts out.
-function netServer(){
-  return new Promise(done=>{
-    if(!/^https?:$/.test(location.protocol)||typeof EventSource!=="function")return done(null);
-    const rnd=()=>{let o="";const a=new Uint8Array(16);crypto.getRandomValues(a);for(const v of a)o+=(v%36).toString(36);return o;};
-    let id,key;try{id=sessionStorage.getItem("tempo.nid");key=sessionStorage.getItem("tempo.nkey");}catch(e){}
-    if(!id||!key){id=rnd();key=rnd();try{sessionStorage.setItem("tempo.nid",id);sessionStorage.setItem("tempo.nkey",key);}catch(e){}}
-    const q="?id="+id+"&key="+key;let mine={},hs=[],lost=[],ok=false,peers=[],es,sending=false,again=false;
-    const send=()=>{if(sending){again=true;return;}sending=true;
-      fetch("presence"+q,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(mine)}).catch(()=>{}).then(()=>{sending=false;if(again){again=false;send();}});};
-    const api={presence:async patch=>{for(const k in patch)mine[k]=patch[k];send();},onPeers:(h,l)=>{hs.push(h);if(l)lost.push(l);setTimeout(()=>h({peers}),0);return()=>{};}};
-    const t=setTimeout(()=>{if(!ok){try{es.close();}catch(e){}done(null);}},7000);
-    try{es=new EventSource("events"+q);}catch(e){clearTimeout(t);return done(null);}
+const LOBBY="https://tempo-chess-8m6g.onrender.com/";
+// The lobby server. A copy served by the server uses that server; any other copy (a downloaded file, another host) uses the public one.
+// It first tries a live event stream and, where a network or VPN holds streams back, falls back to asking once a second.
+async function netServer(){
+  if(typeof fetch!=="function")return null;
+  const rnd=()=>{let o="";const a=new Uint8Array(16);crypto.getRandomValues(a);for(const v of a)o+=(v%36).toString(36);return o;};
+  let id,key;try{id=sessionStorage.getItem("tempo.nid");key=sessionStorage.getItem("tempo.nkey");}catch(e){}
+  if(!id||!key){id=rnd();key=rnd();try{sessionStorage.setItem("tempo.nid",id);sessionStorage.setItem("tempo.nkey",key);}catch(e){}}
+  const q="?id="+id+"&key="+key,web=/^https?:$/.test(location.protocol),own=web?location.origin+"/":"";
+  const bases=[];if(own)bases.push(own);if(bases.indexOf(LOBBY)<0)bases.push(LOBBY);
+  const get=(u,ms)=>{const c=typeof AbortController==="function"?new AbortController():null,t=setTimeout(()=>c&&c.abort(),ms);return fetch(u,{cache:"no-store",signal:c?c.signal:undefined}).then(r=>{clearTimeout(t);return r.ok?r.json():null;}).catch(()=>{clearTimeout(t);return null;});};
+  let base=null;
+  for(const b of bases){const h=await get(b+"healthz",b===own?9000:80000);if(h&&h.ok){base=b;break;}}
+  if(!base)return null;
+  let mine={},hs=[],lost=[],peers=[],sending=false,again=false,dead=false;
+  const send=()=>{if(sending){again=true;return;}sending=true;
+    fetch(base+"presence"+q,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(mine)}).catch(()=>{}).then(()=>{sending=false;if(again){again=false;send();}});};
+  const take=d=>{if(d&&d.peers){peers=d.peers.map(p=>({peer:p.id,kind:"viewer",sameTab:p.id===id,isMe:p.id===id,presence:p.p||{}}));hs.forEach(h=>h({peers}));}};
+  const api={presence:async patch=>{for(const k in patch)mine[k]=patch[k];send();},onPeers:(h,l)=>{hs.push(h);if(l)lost.push(l);setTimeout(()=>h({peers}),0);return()=>{};}};
+  let fails=0,polling=false;
+  const poll=async()=>{
+    if(dead)return;const d=await get(base+"poll"+q,9000);
+    if(d){if(fails>3||d.fresh)send();fails=0;take(d);}else if(++fails>25){dead=true;lost.forEach(l=>l());return;}
+    setTimeout(poll,document.hidden?2500:800);
+  };
+  const startPoll=()=>{if(polling)return;polling=true;poll();};
+  // try the live stream; if no greeting arrives quickly, poll instead
+  const live=await new Promise(done=>{
+    if(typeof EventSource!=="function")return done(false);
+    let es,ok=false;const t=setTimeout(()=>{if(!ok){try{es.close();}catch(e){}done(false);}},4500);
+    try{es=new EventSource(base+"events"+q);}catch(e){clearTimeout(t);return done(false);}
     es.onmessage=e=>{let d;try{d=JSON.parse(e.data);}catch(_){return;}
-      if(d.hello){if(!ok){ok=true;clearTimeout(t);done(api);}else send();return;}
-      if(d.peers){peers=d.peers.map(p=>({peer:p.id,kind:"viewer",sameTab:p.id===id,isMe:p.id===id,presence:p.p||{}}));hs.forEach(h=>h({peers}));}};
-    es.onerror=()=>{if(!ok){clearTimeout(t);try{es.close();}catch(e){}done(null);}else if(es.readyState===2)lost.forEach(l=>l());};
+      if(d.hello){if(!ok){ok=true;clearTimeout(t);done(true);}else send();return;}
+      if(!polling)take(d);};
+    es.onerror=()=>{if(!ok){clearTimeout(t);try{es.close();}catch(e){}done(false);}else if(es.readyState===2){startPoll();send();}};
   });
+  if(!live){const d=await get(base+"poll"+q,9000);if(!d)return null;take(d);startPoll();}
+  return api;
 }
 async function netInit(){
   if(!window.claude||typeof window.claude.use!=="function"){
-    NET.state="connecting";const sv=await netServer();
+    NET.state="connecting";if($("#v-online").classList.contains("on"))netRender();const sv=await netServer();
     if(!sv){NET.state="none";if($("#v-online").classList.contains("on"))netRender();return;}
     NET.room=sv;NET.state="on";NET.own=true;netPush();
-    sv.onPeers(ch=>{NET.peers=ch.peers;netSync();},()=>{NET.state="none";NET.room=null;NET.peers=[];netSync();});
+    sv.onPeers(ch=>{NET.peers=ch.peers;netSync();},()=>{NET.state="none";NET.room=null;NET.peers=[];netSync();setTimeout(()=>{if(NET.state==="none")netInit();},5000);});
+    if($("#v-online").classList.contains("on"))netRender();
     return;
   }
   NET.state="connecting";let r=null;
@@ -4450,6 +4474,7 @@ function netWatch(){
 async function netAct(act,peer){
   const me=netMe(),p=NET.peers.find(x=>x.peer===peer),b=NET.pub;
   if(act==="back"){go("play");return;}
+  if(act==="retry"){if(NET.state==="none")netInit();return;}
   if(!me||!NET.room)return;
   if(act==="cancel"){b.inv=null;netPush();netRender();return;}
   if(act==="mkroom"||act==="mkpriv"){
@@ -4494,7 +4519,7 @@ function netList(){
 function netRender(){
   const el=$("#netBody");if(!el)return;
   if(NET.state!=="on"){
-    el.innerHTML=`<div class="card empty-card">${NET.state==="connecting"||NET.state==="off"?"Connecting to the online lobby":"Online play is not available in this copy of the site. It works when the site is opened from its web address (the hosted server), not from a file on your computer. Use Play a Friend here."}</div>`;return;
+    el.innerHTML=`<div class="card empty-card">${NET.state==="connecting"||NET.state==="off"?"Connecting to the online lobby. If the server was asleep this can take up to a minute.":"Could not reach the online server. Check your internet connection, then <button class=\"lk\" data-net=\"retry\">try again</button>."}</div>`;return;
   }
   if(!$("#netSearch")){
     el.innerHTML=`<div class="card lobby-me"><div class="field"><label for="netName">Your name in the lobby</label><input id="netName" class="txt" maxlength="18" placeholder="Type your name" autocomplete="off" spellcheck="false"></div><div class="field"><span>You play</span><div class="seg" id="netColor"></div></div><div id="netMeLine"></div></div>
@@ -4834,7 +4859,7 @@ function init(){
   fInit();
   wire();applySettings();
   homeSync(false);syncBoard(PB,P.game,false);
-  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,FXR,FX3D,FXM,Snd};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
+  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,FXR,FX3D,FXM,Snd,NET};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
   setTimeout(()=>{try{if(S.fx==="movie"&&S.anim){FXR.init();FX3D.init();}}catch(e){}},2500);
   Engine.init();if(S.admin)ASF.load();netInit();setInterval(netWatch,2000);
   setInterval(tick,100);
