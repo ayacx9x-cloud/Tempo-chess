@@ -1464,6 +1464,20 @@ body:not(.movefx) .board.rattle .pc svg{animation:none}
 @media (max-width:520px){.tb-title{display:none}.tb-elo{margin-left:auto}}
 /* pre-move squares */
 .sq.pre{box-shadow:inset 0 0 0 200px rgba(208,68,68,.5)}
+
+/* open lobby */
+.lobby-me{padding:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+.lobby-card{padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.lobby-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lobby-h b{display:flex;align-items:center;gap:10px;font:700 16px var(--display)}
+.livedot{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.18),0 0 12px #3ddc84;animation:tbpulse 2.4s ease-in-out infinite}
+body.still .livedot{animation:none}
+#chalBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 20px);padding:12px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));background:var(--surface);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent);animation:chalin .35s var(--ease)}
+#chalBar .cb-t{display:flex;flex-direction:column;gap:2px;min-width:0;margin-right:6px}
+#chalBar .cb-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chalBar .cb-t small{color:var(--muted)}
+@keyframes chalin{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (max-width:560px){#chalBar{flex-wrap:wrap;justify-content:center;width:calc(100vw - 20px)}#chalBar .cb-t{flex:1 1 60%}#chalBar .btn{flex:1 1 40%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -1995,7 +2009,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 73 · 1 Dec";
+const BUILD="Build 74 · 1 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==1){S.admin=false;S.av=1;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -4377,7 +4391,18 @@ function startOnline(o){
   NET.gone=0;PB.clearSel();PB.setFlip(P.color===8);syncBoard(PB,P.game,false);PB.fx("deal",750);
   go("play");renderPlay();toast("Game on against "+o.name+". You play "+(o.color?"Black":"White")+".");
 }
+// an incoming challenge shows on every page, with Accept and Decline right there
+function chalBar(){
+  let el=$("#chalBar");const me=netMe(),b=NET.pub;let from=null;
+  if(me&&!(P.online&&!P.over&&P.mode==="game"))for(const p of NET.peers){const pr=p.presence||{};if(p.sameTab||!pr.inv||pr.inv.to!==me.peer)continue;if(b.dec&&b.dec.to===p.peer&&b.dec.t===pr.inv.t)continue;if(b.rm)continue;from=p;break;}
+  if(!from){if(el)el.remove();return;}
+  if(!el){el=document.createElement("div");el.id="chalBar";el.setAttribute("role","alertdialog");document.body.appendChild(el);
+    el.addEventListener("click",e=>{const x=e.target.closest("[data-net]");if(x){netAct(x.dataset.net,x.dataset.peer);chalBar();}});}
+  const k=from.peer+from.presence.inv.t;if(el.dataset.k===k)return;el.dataset.k=k;
+  el.innerHTML=`<div class="ava" style="background:#f0a04b;color:#3a2206">${esc(netName(from).charAt(0).toUpperCase())}</div><div class="cb-t"><b>${esc(netName(from))} <span class="elo num">${netElo(from)}</span> challenges you</b><small>You would play ${from.presence.inv.c?"White":"Black"}</small></div><button class="btn primary" data-net="accept" data-peer="${esc(from.peer)}">Accept</button><button class="btn" data-net="decline" data-peer="${esc(from.peer)}">Decline</button>`;
+}
 function netSync(){
+  setTimeout(chalBar,0);
   const me=netMe();
   if(me){
     for(const p of NET.peers){
@@ -4392,7 +4417,7 @@ function netSync(){
           b.g={opp:p.peer,gid:o.gid,c:o.color,m:""};b.inv=null;b.rm=null;netPush();startOnline(o);
         }else if(pr.dec&&pr.dec.to===me.peer&&pr.dec.t===b.inv.t){toast(netName(p)+" declined your challenge.");b.inv=null;netPush();}
       }
-      if(pr.inv&&pr.inv.to===me.peer&&!NET.told[p.peer+pr.inv.t]){NET.told[p.peer+pr.inv.t]=1;if(!$("#v-online").classList.contains("on"))toast(netName(p)+" challenged you. Open Online to answer.",9000);Snd.play("check");}
+      if(pr.inv&&pr.inv.to===me.peer&&!NET.told[p.peer+pr.inv.t]){NET.told[p.peer+pr.inv.t]=1;Snd.play("check");}
       if(P.online&&p.peer===P.online.peer&&P.mode==="game"){
         const og=pr.g;
         if(og&&og.gid===P.online.gid){
@@ -4454,7 +4479,7 @@ async function netAct(act,peer){
 function netList(){
   const el=$("#netList");if(!el)return;const me=netMe(),q=(NET.q||"").trim().toLowerCase(),b=NET.pub;
   const others=NET.peers.filter(p=>!p.sameTab),hits=others.filter(p=>!q||netName(p).toLowerCase().indexOf(q)>=0);
-  if(!others.length){el.innerHTML='<div class="empty-card">Nobody else has the page open right now. Share the page with a friend and ask them to open it. They will appear here within a second or two.</div>';return;}
+  if(!others.length){el.innerHTML='<div class="empty-card">Nobody else is here right now. Send the site link to a friend. The moment they open it, their name appears here and you can challenge them.</div>';return;}
   if(!hits.length){el.innerHTML='<div class="empty-card">No online player has a display name matching your search.</div>';return;}
   el.innerHTML='<div class="rows">'+hits.map(p=>{
     const pr=p.presence||{},n=netName(p),inGame=!!pr.g&&!(pr.g.res),toMe=me&&pr.inv&&pr.inv.to===me.peer&&!(b.dec&&b.dec.to===p.peer&&b.dec.t===pr.inv.t),mine=b.inv&&b.inv.to===p.peer;
@@ -4472,11 +4497,16 @@ function netRender(){
     el.innerHTML=`<div class="card empty-card">${NET.state==="connecting"||NET.state==="off"?"Connecting to the online lobby":"Online play is not available in this copy of the site. It works when the site is opened from its web address (the hosted server), not from a file on your computer. Use Play a Friend here."}</div>`;return;
   }
   if(!$("#netSearch")){
-    el.innerHTML=`<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:14px"><div id="netMeLine"></div><div class="field"><span>You play</span><div class="seg" id="netColor"></div></div></div><div class="card" style="padding:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:14px"><div class="roomhead"><b>Rooms</b><span class="muted">Create a room and share its code, or join a friend’s room.</span></div><div class="roomrow"><input id="netCode" class="txt" maxlength="6" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button class="btn primary" data-net="joinroom">Join</button></div><div class="roomrow two"><button class="btn" data-net="mkroom">Create open room</button><button class="btn" data-net="mkpriv">Create private room</button></div><div id="netRoom"></div></div><div class="card" style="padding:16px;margin-bottom:14px"><div class="field"><label for="netSearch">Find a player by display name</label><input id="netSearch" class="txt" style="font-weight:400" placeholder="Type a name" autocomplete="off"></div></div><div class="card" id="netList"></div>`;
+    el.innerHTML=`<div class="card lobby-me"><div class="field"><label for="netName">Your name in the lobby</label><input id="netName" class="txt" maxlength="18" placeholder="Type your name" autocomplete="off" spellcheck="false"></div><div class="field"><span>You play</span><div class="seg" id="netColor"></div></div><div id="netMeLine"></div></div>
+<div class="card lobby-card"><div class="lobby-h"><b><i class="livedot"></i>Players online</b><span class="muted num" id="netCount"></span></div><div class="field" id="netSearchBox" hidden><input id="netSearch" class="txt" style="font-weight:400" placeholder="Search by name" autocomplete="off" aria-label="Search players by name"></div><div id="netList"></div></div>
+<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:14px"><div class="roomhead"><b>Rooms</b><span class="muted">Create a room and share its code, or join a friend’s room.</span></div><div class="roomrow"><input id="netCode" class="txt" maxlength="6" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button class="btn primary" data-net="joinroom">Join</button></div><div class="roomrow two"><button class="btn" data-net="mkroom">Create open room</button><button class="btn" data-net="mkpriv">Create private room</button></div><div id="netRoom"></div></div>`;
+    const ni=$("#netName");ni.value=S.name&&S.name!=="Guest"?S.name:"";
+    ni.oninput=()=>{S.name=ni.value.slice(0,18).trim()||"Guest";applySettings();clearTimeout(ni.t);ni.t=setTimeout(netPush,350);};
     $("#netSearch").value=NET.q;
   }
   const n=NET.peers.filter(p=>!p.sameTab).length;
-  $("#netMeLine").innerHTML=(P.online&&!P.over&&P.mode==="game"?`<div class="toggle"><span><b>Game in progress</b> against ${esc(P.online.name)}</span><button class="btn primary" data-net="back">Return to game</button></div>`:`You appear as <b>${esc(S.name||"Guest")}</b> <span class="elo num">${myElo()}</span>. Online games are rated. Change your display name in Profile. <span class="muted num">${n} other ${n===1?"player":"players"} online.</span>`);
+  $("#netMeLine").innerHTML=(P.online&&!P.over&&P.mode==="game"?`<div class="toggle"><span><b>Game in progress</b> against ${esc(P.online.name)}</span><button class="btn primary" data-net="back">Return to game</button></div>`:`<span class="muted">Everyone on the site sees you as <b>${esc(S.name||"Guest")}</b> <span class="elo num">${myElo()}</span>. Online games are rated.</span>`);
+  $("#netCount").textContent=n?n+(n===1?" other player":" other players"):"just you so far";$("#netSearchBox").hidden=n<7&&!NET.q;
   $("#netColor").innerHTML=[["white","White"],["random","Random"],["black","Black"]].map(o=>`<button type="button" data-nc="${o[0]}" aria-pressed="${NET.color===o[0]}">${o[1]}</button>`).join("");
   const rm=NET.pub.rm,el2=$("#netRoom");
   if(rm){
@@ -4647,7 +4677,7 @@ function buildShell(){
         </div>
       </div>
     </section>
-    <section class="view" id="v-online"><div class="page-h"><h1>Play online</h1><p>Create a room and share the code, join a friend’s room, or challenge anyone who has this page open.</p></div><div id="netBody"></div></section>
+    <section class="view" id="v-online"><div class="page-h"><h1>Play online</h1><p>Everyone who has the site open is listed here. Challenge anyone, or make a room and share its code.</p></div><div id="netBody"></div></section>
     <section class="view" id="v-four">
       <div class="table">
         <div class="board-col" style="position:relative"><div class="fboard" id="fBoard"></div></div>
