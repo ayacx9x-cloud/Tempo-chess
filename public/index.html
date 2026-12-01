@@ -1480,6 +1480,123 @@ body.still .livedot{animation:none}
 @media (max-width:560px){#chalBar{flex-wrap:wrap;justify-content:center;width:calc(100vw - 20px)}#chalBar .cb-t{flex:1 1 60%}#chalBar .btn{flex:1 1 40%;justify-content:center}}
 
 .lk{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+
+/* ---------- ranks ---------- */
+@property --rka{syntax:"<angle>";inherits:false;initial-value:0deg}
+.rk{display:inline-grid;place-items:center;flex:none;vertical-align:-0.28em;filter:drop-shadow(0 2px 5px color-mix(in srgb,var(--rk2) 55%,transparent))}
+.rk svg{display:block;overflow:visible}
+.rk-anim{animation:rkglow 2.6s ease-in-out infinite}
+.rk-anim .rk-orbit{transform-origin:24px 24px;animation:rkspin 9s linear infinite}
+.rk-anim .rk-shine{animation:rkshine 3.2s ease-in-out infinite}
+@keyframes rkglow{0%,100%{filter:drop-shadow(0 0 3px var(--rk1)) drop-shadow(0 2px 6px var(--rk2))}50%{filter:drop-shadow(0 0 10px var(--rk1)) drop-shadow(0 0 18px var(--rk2))}}
+@keyframes rkspin{to{transform:rotate(360deg)}}
+@keyframes rkshine{0%,55%{transform:skewX(-20deg) translateX(0)}85%,100%{transform:skewX(-20deg) translateX(110px)}}
+body.still .rk-anim,body.still .rk-anim *{animation:none}
+/* profile borders: colour is unique to the rank, the style steps up with the tier */
+.ava.rkring{border:2px solid transparent;background:var(--grad) padding-box,linear-gradient(135deg,var(--rk1),var(--rk2)) border-box}
+.ava.rkring.rt1{border-width:3px;background:var(--grad) padding-box,conic-gradient(from 210deg,var(--rk1),var(--rk2),var(--rk1),var(--rk2),var(--rk1)) border-box}
+.ava.rkring.rt2{border-width:3px;background:var(--grad) padding-box,conic-gradient(from 210deg,var(--rk1),var(--rk2),#fff,var(--rk2),var(--rk1)) border-box;box-shadow:0 0 14px color-mix(in srgb,var(--rk1) 55%,transparent)}
+.ava.rkring.rt3{border-width:3px;background:var(--grad) padding-box,repeating-conic-gradient(from 0deg,var(--rk1) 0 12deg,var(--rk2) 12deg 24deg) border-box;box-shadow:0 0 18px color-mix(in srgb,var(--rk1) 65%,transparent)}
+.ava.rkring.rt4{border-width:3px;background:var(--grad) padding-box,conic-gradient(from var(--rka),var(--rk1),#fff,var(--rk2),var(--rk1),#fff,var(--rk2),var(--rk1)) border-box;box-shadow:0 0 22px color-mix(in srgb,var(--rk1) 75%,transparent);animation:rkring 3.5s linear infinite}
+@keyframes rkring{to{--rka:360deg}}
+body.still .ava.rkring.rt4{animation:none}
+.tb-rk{display:grid;place-items:center;width:24px;height:24px}
+.rdelta small .rk{vertical-align:-0.3em}
+.rbonus{margin-top:8px;font:700 12.500px var(--display);color:#ffcf5a;letter-spacing:.02em}
+/* ranks page */
+.rk-hero{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr);gap:26px;align-items:center;padding:26px;margin-bottom:14px;position:relative;overflow:hidden}
+.rk-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 260px at 8% 50%,color-mix(in srgb,var(--rk1) 22%,transparent),transparent 70%);pointer-events:none}
+.rk-hero>*{position:relative}
+.rk-big{display:grid;place-items:center;width:150px;height:150px}
+.rk-hi small,.rk-facts small{font:600 10.500px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.rk-hi h2{font:800 clamp(30px,4vw,46px)/1 var(--display);letter-spacing:-.02em;margin:6px 0 8px;background:linear-gradient(120deg,var(--rk1),#fff 55%,var(--rk1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rk-elo{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}.rk-elo b{font:700 26px var(--mono)}.rk-elo span{color:var(--muted);font-size:13px}
+.rk-bar{height:10px;border-radius:99px;background:var(--well);border:1px solid var(--hair);overflow:hidden}
+.rk-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--rk2),var(--rk1));box-shadow:0 0 14px var(--rk1);transition:width .9s var(--ease)}
+.rk-next{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:13px}
+.rk-facts{display:grid;gap:10px}
+.rk-facts>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:11px 14px;border-radius:14px;background:var(--well);border:1px solid var(--hair)}
+.rk-facts b{grid-row:span 2;grid-column:2;font:700 24px var(--mono)}
+.rk-facts span{font-size:12.500px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.rk-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.rk-card{padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.rk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.rk-h b{font:700 16px var(--display)}.rk-h span{font-size:12.500px}
+.rk-note{font-size:12.500px;line-height:1.5;margin:0}
+.lb{display:flex;flex-direction:column;gap:4px;max-height:430px;overflow:auto;padding-right:4px;position:relative}
+.lb-r{display:grid;grid-template-columns:30px 26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 10px;border-radius:12px}
+.lb-r:nth-child(odd){background:color-mix(in srgb,var(--text) 3%,transparent)}
+.lb-r.me{background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent)}
+.lb-n{color:var(--muted);font-size:12.500px;text-align:right}
+.lb-name{display:flex;flex-direction:column;min-width:0}.lb-name b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.lb-name small{color:var(--muted);font-size:11.500px}
+.lb-e{font-weight:700}
+.rk-season{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--well);border:1px solid var(--hair)}
+.rk-season>div:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}.rk-season small{font-size:12.500px}
+.rk-troph{display:flex;flex-wrap:wrap;gap:12px}.rk-troph div{display:flex;flex-direction:column;align-items:center;gap:4px}.rk-troph small{font-size:10.500px;color:var(--muted)}
+.rk-hist{display:flex;flex-direction:column;gap:6px}
+.rk-hist>div{display:grid;grid-template-columns:14px 22px minmax(0,1fr);gap:9px;align-items:center}
+.rk-hist i{font-style:normal;font-size:10px}.rk-hist .up i{color:#3ddc84}.rk-hist .down i{color:#ff6b6b}
+.rk-hist>div>span{display:flex;flex-direction:column}.rk-hist b{font-size:13.500px}.rk-hist small{font-size:11.500px}
+.rk-ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.rk-step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;padding:12px;border-radius:16px;border:1px solid var(--hair);background:var(--well);opacity:.5;transition:transform .25s var(--ease),border-color .2s,opacity .2s}
+.rk-step.open{opacity:1}.rk-step:hover{transform:translateY(-2px);opacity:1}
+.rk-step.cur{border-color:var(--rk1);box-shadow:0 0 0 3px color-mix(in srgb,var(--rk1) 22%,transparent),0 0 26px color-mix(in srgb,var(--rk1) 22%,transparent)}
+.rk-step>div{display:flex;flex-direction:column;min-width:0}.rk-step b{font:700 15px var(--display)}.rk-step small{color:var(--muted);font-size:12px}
+.rk-skin{grid-column:1/-1;display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:10px;border:1px solid var(--hair);background:transparent;color:inherit;font-size:12px;cursor:pointer;text-align:left}
+.rk-skin em{font-style:normal;color:var(--muted)}.rk-skin.none{border-style:dashed;cursor:default}
+.rk-skin:disabled{cursor:not-allowed}.rk-skin:not(:disabled):not(.none):hover{border-color:var(--rk1)}
+.rk-skin .sw{display:grid;grid-template-columns:1fr 1fr;width:22px;height:22px;border-radius:5px;overflow:hidden;flex:none}.rk-skin .sw i{display:block}
+.swatches button.locked{opacity:.38;position:relative}
+.swatches button.locked::after{content:"\1F512";position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:15px;filter:grayscale(1)}
+@media (max-width:1180px){.rk-hero{grid-template-columns:auto minmax(0,1fr)}.rk-facts{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}.rk-facts>div{grid-template-columns:1fr}.rk-facts b{grid-row:auto;grid-column:auto}}
+@media (max-width:860px){.rk-cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.rk-hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:20px 16px}.rk-hi{width:100%}.rk-elo{justify-content:center}.rk-facts{grid-template-columns:minmax(0,1fr);width:100%;text-align:left}.rk-facts>div{grid-template-columns:1fr auto}.rk-facts b{grid-row:span 2;grid-column:2}.rk-big{width:120px;height:120px}}
+/* promotion and demotion scene */
+.rankfx{position:fixed;inset:0;z-index:400;display:grid;place-items:center;overflow:hidden;cursor:pointer;animation:rfin .35s ease both}
+.rankfx.out{animation:rfout .45s ease both}
+@keyframes rfin{from{opacity:0}to{opacity:1}}@keyframes rfout{to{opacity:0;transform:scale(1.04)}}
+.rf-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--rk2) 55%,#05060a) 0,#05060a 62%)}
+.rankfx.down .rf-bg{background:radial-gradient(circle at 50% 44%,#1b1d24 0,#040405 62%)}
+.rf-rays{position:absolute;left:50%;top:44%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rk1) 26%,transparent) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%);opacity:0;animation:rfrays 5s linear 1.15s both,rkspin 26s linear infinite}
+.rankfx.down .rf-rays{display:none}
+@keyframes rfrays{0%{opacity:0}12%{opacity:1}100%{opacity:.85}}
+.rf-ring{position:absolute;left:50%;top:44%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;border:3px solid var(--rk1);opacity:0;animation:rfring 1.3s cubic-bezier(.1,.7,.2,1) 1.15s both}
+.rf-ring.r2{animation-delay:1.38s;border-color:#fff;border-width:2px}
+.rankfx.down .rf-ring{border-color:#7b7f8c;animation-duration:.9s}
+@keyframes rfring{0%{opacity:.95;transform:scale(.6)}100%{opacity:0;transform:scale(5.2)}}
+.rf-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:rfflash .7s ease-out 1.12s both;pointer-events:none}
+.rankfx.down .rf-flash{background:#ff3b3b;animation-name:rfflashd}
+@keyframes rfflash{0%{opacity:.85}100%{opacity:0}}@keyframes rfflashd{0%{opacity:.28}100%{opacity:0}}
+.rf-stage{position:absolute;left:50%;top:44%;width:0;height:0}
+.rf-old,.rf-new{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+.rf-old{animation:rfold 1.2s cubic-bezier(.5,0,.8,.4) both}
+.rf-new{opacity:0;animation:rfnew 1s cubic-bezier(.2,1.5,.35,1) 1.12s both}
+@keyframes rfold{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}22%{transform:translate(-50%,-50%) scale(1);opacity:1}55%{transform:translate(-50%,-50%) scale(1) rotate(0)}62%{transform:translate(-52%,-50%) scale(1.03) rotate(-4deg)}70%{transform:translate(-48%,-50%) scale(1.06) rotate(4deg)}78%{transform:translate(-51%,-50%) scale(1.09) rotate(-3deg)}100%{transform:translate(-50%,-50%) scale(1.9);opacity:0;filter:brightness(4) blur(6px)}}
+@keyframes rfnew{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-18deg)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+.rankfx.up .rf-new .rk{animation:rffloat 3s ease-in-out 2.2s infinite,rkglow 2.4s ease-in-out infinite}
+@keyframes rffloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.rankfx.down .rf-old{animation:rfoldd 1.25s cubic-bezier(.5,0,.9,.5) both}
+.rankfx.down .rf-new{animation:rfnewd .75s cubic-bezier(.3,1.3,.5,1) 1.12s both}
+@keyframes rfoldd{0%{transform:translate(-50%,-50%) scale(.7);opacity:0}20%{transform:translate(-50%,-50%) scale(1);opacity:1}50%{transform:translate(-50%,-50%) rotate(0)}58%{transform:translate(-53%,-50%) rotate(-7deg)}66%{transform:translate(-47%,-50%) rotate(7deg)}74%{transform:translate(-50%,-48%) rotate(-4deg);filter:grayscale(.6)}100%{transform:translate(-50%,160%) rotate(38deg) scale(.8);opacity:0;filter:grayscale(1) brightness(.5)}}
+@keyframes rfnewd{0%{opacity:0;transform:translate(-50%,-240%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-44%) scale(.97)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.rankfx.down .rf-stage{animation:rfshake .5s ease-out 1.6s both}
+@keyframes rfshake{0%{transform:translate(0,0)}20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}100%{transform:translate(0,0)}}
+.rf-sparks{position:absolute;left:0;top:0}
+.rf-sparks i{position:absolute;left:0;top:0;width:var(--w);height:var(--w);margin:calc(var(--w)/-2);border-radius:50%;opacity:0;box-shadow:0 0 10px currentColor}
+.rankfx.up .rf-sparks i{animation:rfspark var(--t) cubic-bezier(.1,.7,.3,1) 1.14s both}
+@keyframes rfspark{0%{opacity:1;transform:rotate(var(--a)) translateX(30px) scale(1.4)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.2)}}
+.rankfx.down .rf-sparks i{background:#6c7080;border-radius:2px;box-shadow:none;animation:rfdebris var(--t) cubic-bezier(.3,0,.8,.6) 1.02s both}
+@keyframes rfdebris{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),46vh) rotate(var(--r))}}
+.rf-text{position:absolute;left:0;right:0;top:calc(44% + 122px);text-align:center;padding:0 18px;pointer-events:none}
+.rf-k{font:800 13px var(--display);letter-spacing:.5em;text-indent:.5em;text-transform:uppercase;color:var(--rk1);opacity:0;animation:rfup .6s var(--ease) 1.5s both}
+.rankfx.down .rf-k{color:#ff6b6b}
+.rf-n{font:800 clamp(40px,8vw,84px)/1 var(--display);letter-spacing:-.02em;margin:8px 0 10px;background:linear-gradient(120deg,var(--rk1),#fff 50%,var(--rk1));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:rfname .8s cubic-bezier(.2,1.3,.4,1) 1.62s both}
+.rankfx.down .rf-n{background:linear-gradient(120deg,#9aa0ae,#e6e8ee 50%,#9aa0ae);-webkit-background-clip:text;background-clip:text}
+.rf-s{font-size:15px;line-height:1.6;color:rgba(255,255,255,.78);opacity:0;animation:rfup .6s var(--ease) 1.95s both}.rf-s b{color:#fff}
+.rf-h{margin-top:14px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);opacity:0;animation:rfup .6s var(--ease) 2.9s both}
+@keyframes rfup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rfname{from{opacity:0;transform:scale(1.5);letter-spacing:.2em;filter:blur(8px)}to{opacity:1;transform:scale(1);letter-spacing:-.02em;filter:blur(0)}}
+@media (max-height:640px){.rf-stage,.rf-ring,.rf-rays{top:36%}.rf-text{top:calc(36% + 96px)}.rf-old .rk,.rf-new .rk{transform:scale(.72)}}
+.tb-elo .tb-rk{display:grid}
 </style>
 </head>
 <body>
@@ -2011,7 +2128,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 75 · 1 Dec";
+const BUILD="Build 76 · 1 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==1){S.admin=false;S.av=1;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -2025,6 +2142,113 @@ const myElo=()=>Math.round(RT.r);
 function ratePreview(ro,rdo){return[1,0.5,0].map(s=>Math.round(Math.max(100,glicko(RT.r,RT.rd,ro,rdo,s).r))-myElo());}
 function rateGame(ro,rdo,s){const n=glicko(RT.r,RT.rd,ro,rdo,s),before=myElo();RT.r=Math.max(100,n.r);RT.rd=Math.max(45,n.rd);RT.n++;RT.peak=Math.max(RT.peak,myElo());RT.hist.push(myElo());if(RT.hist.length>200)RT.hist.shift();store.set("rating",RT);return myElo()-before;}
 const signed=n=>(n>0?"+":n<0?"\u2212":"\u00b1")+Math.abs(n);
+// ---------- ranks: fifteen tiers by rating, with badges, borders, seasons, streak bonuses and board skins ----------
+const RANKS=[["Bronze",0,"#d69a63","#7a4520","p1"],["Silver",600,"#eef1f5","#8a94a3","p2"],["Gold",900,"#ffe07a","#b8860b","p3"],["Platinum",1200,"#c7f5f0","#3f908b","p4"],
+  ["Emerald",1500,"#6ff0a6","#0d7a44","gem"],["Diamond",1800,"#a9defF","#2b62d0","gem"],["Master",2100,"#d0a8ff","#6427c4","crown"],["Grandmaster",2300,"#ff9a9a","#ad1c27","crown"],
+  ["Champion",2500,"#ffbe5c","#cf4410","crown"],["Elite",2700,"#8cf6ff","#0a879f","star"],["Legend",2800,"#ffe98a","#de6500","star"],["Mythic",2900,"#ff8ae0","#741ccd","star"],
+  ["Immortal",3000,"#ffd75a","#e0262b","flame"],["Supreme",3100,"#ffffff","#69b8ff","sun"],["Chess God",3200,"#fff6c2","#ff9500","sun"]];
+const rankOf=e=>{let i=0;for(let k=0;k<RANKS.length;k++)if(e>=RANKS[k][1])i=k;return i;};
+const rankRange=i=>i===RANKS.length-1?RANKS[i][1]+"+":RANKS[i][1]+"–"+(RANKS[i+1][1]-1);
+const rankTier=i=>i<4?0:i<6?1:i<9?2:i<11?3:4;
+// board skins: each one unlocks for good the first time you reach its rank
+const SKINS=[["sk-steel","Steel","#e3e7ec","#6f7b8a",1],["sk-gilded","Gilded","#fbeec0","#b58a1f",2],["sk-glacier","Glacier","#e2faf7","#4aa39d",3],["sk-emerald","Emerald","#dcf7e6","#178a52",4],
+  ["sk-sapphire","Sapphire","#dcecff","#2f5fc4",5],["sk-royal","Royal","#ece0ff","#6b34c9",6],["sk-court","Crimson Court","#ffe1e1","#a8222d",7],["sk-ember","Ember","#ffe6c4","#c7501a",8],
+  ["sk-aurora","Aurora","#d8fbff","#0f8ea6",9],["sk-sunforge","Sunforge","#fff0b8","#d96a08",10],["sk-nebula","Nebula","#f6d7ff","#6b22c0",11],["sk-phoenix","Phoenix","#ffe2a8","#c2262a",12],
+  ["sk-celestial","Celestial","#ffffff","#5aa6f0",13],["sk-divine","Divine","#fff8d6","#e08a00",14]];
+const peakRank=()=>rankOf(RT.peak);
+const skinOpen=sk=>peakRank()>=sk[4];
+const ALLBOARDS=()=>BOARDS.concat(SKINS);
+let rkN=0;
+function rankBadge(i,px){
+  const r=RANKS[i],id="rk"+(++rkN),g=r[4];let gl="";
+  if(g[0]==="p"){const n=+g[1],y0=25-(n-1)*3.2;for(let k=0;k<n;k++)gl+=`<path d="M16 ${(y0+k*6.4-2).toFixed(1)}l8 4.6 8-4.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;}
+  else if(g==="gem")gl='<path d="M24 12l10 9-10 15-10-15z" fill="#fff" fill-opacity=".95"/><path d="M14 21h20M24 12l-4 9 4 15 4-15z" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.2" stroke-linejoin="round"/>';
+  else if(g==="crown")gl='<path d="M13.500 32l-2-15 7.500 6.500L24 12l5 11.500 7.500-6.500-2 15z" fill="#fff" fill-opacity=".96" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><path d="M14 35.500h20" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>';
+  else if(g==="star")gl='<path d="M24 10.500l3.900 8.300 9.100 1.100-6.700 6.300 1.700 9-8-4.400-8 4.400 1.700-9-6.700-6.300 9.100-1.100z" fill="#fff" fill-opacity=".97" stroke="#fff" stroke-width="1" stroke-linejoin="round"/>';
+  else if(g==="flame")gl='<path d="M24 9c1 6 8 8.500 8 16.500a8 8 0 0 1-16 0c0-3.500 1.800-5.500 3.200-7.500 .6 2.200 1.600 3.300 2.800 3.800C21.500 17 22.500 13 24 9z" fill="#fff" fill-opacity=".97"/><path d="M24 23c.6 2.600 3 3.600 3 6.300a3 3 0 0 1-6 0c0-2.400 2-3.700 3-6.300z" fill="rgba(0,0,0,.3)"/>';
+  else gl='<g fill="#fff"><path d="M24 7l2.600 8.200L34 10.600l-3.600 7.800 8.600.6-7 5 7 5-8.600.6 3.600 7.800-7.400-4.600L24 41l-2.600-8.200-7.400 4.600 3.600-7.800-8.600-.6 7-5-7-5 8.600-.6-3.600-7.800 7.400 4.600z" fill-opacity=".97"/></g><circle cx="24" cy="24" r="5.200" fill="rgba(0,0,0,.26)"/>';
+  const anim=i>=11;
+  return `<span class="rk${anim?" rk-anim":""}" style="--rk1:${r[2]};--rk2:${r[3]};width:${px}px;height:${px}px" title="${r[0]}" role="img" aria-label="${r[0]} rank"><svg viewBox="0 0 48 48" width="${px}" height="${px}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${r[2]}"/><stop offset="1" stop-color="${r[3]}"/></linearGradient><clipPath id="${id}c"><path d="M24 2.500l19 6v15.500c0 10.500-8 18.200-19 21.500C13 42.200 5 34.500 5 24V8.500z"/></clipPath></defs>${anim?'<circle class="rk-orbit" cx="24" cy="24" r="22.500" fill="none" stroke="'+r[2]+'" stroke-width="1.400" stroke-dasharray="3 7" stroke-linecap="round"/>':""}<path d="M24 2.500l19 6v15.500c0 10.500-8 18.200-19 21.500C13 42.200 5 34.500 5 24V8.500z" fill="url(#${id})" stroke="rgba(255,255,255,.7)" stroke-width="1.300" stroke-linejoin="round"/><path d="M24 7l14.500 4.600V24c0 8.200-6 14.200-14.500 17C15.500 38.200 9.500 32.200 9.500 24V11.600z" fill="rgba(0,0,0,.30)"/>${gl}${anim?'<g clip-path="url(#'+id+'c)"><rect class="rk-shine" x="-30" y="-6" width="14" height="60" fill="rgba(255,255,255,.55)" transform="skewX(-20)"/></g>':""}</svg></span>`;
+}
+const rankRing=(el,i)=>{if(!el)return;el.classList.add("rkring");for(let t=0;t<5;t++)el.classList.toggle("rt"+t,rankTier(i)===t);el.style.setProperty("--rk1",RANKS[i][2]);el.style.setProperty("--rk2",RANKS[i][3]);el.title=RANKS[i][0];};
+const seasonKey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");};
+const seasonName=k=>{const p=k.split("-");return["January","February","March","April","May","June","July","August","September","October","November","December"][+p[1]-1]+" "+p[0];};
+function seasonRoll(){
+  const k=seasonKey();
+  if(!RT.season)RT.season={k,peak:myElo(),n:0,w:0};
+  else if(RT.season.k!==k){if(RT.season.n>0){RT.seasons.unshift({k:RT.season.k,peak:RT.season.peak,n:RT.season.n,w:RT.season.w});if(RT.seasons.length>24)RT.seasons.length=24;}RT.season={k,peak:myElo(),n:0,w:0};}
+}
+RT.streak=RT.streak||0;RT.best=RT.best||0;RT.ranks=RT.ranks||[];RT.seasons=RT.seasons||[];seasonRoll();
+// called once a rated game has been scored: streak bonus, season totals, rank history, promotion or demotion
+function rankAfterGame(rec,before,sc){
+  let bonus=0;
+  if(sc===1){RT.streak++;RT.best=Math.max(RT.best,RT.streak);if(RT.streak>=3){bonus=Math.min(RT.streak,5);RT.r+=bonus;RT.peak=Math.max(RT.peak,myElo());RT.hist[RT.hist.length-1]=myElo();}}
+  else if(sc===0)RT.streak=0;
+  const openBefore=SKINS.filter(skinOpen).length;
+  seasonRoll();RT.season.n++;if(sc===1)RT.season.w++;RT.season.peak=Math.max(RT.season.peak,myElo());
+  const a=rankOf(before),b=rankOf(myElo());
+  if(a!==b){RT.ranks.unshift({t:Date.now(),a,b,e:myElo()});if(RT.ranks.length>40)RT.ranks.length=40;}
+  store.set("rating",RT);
+  rec.dr=myElo()-before;rec.ra=myElo();rec.bonus=bonus;rec.streak=RT.streak;
+  const sk=SKINS.filter(skinOpen);
+  if(a!==b)rankFxSoon(a,b,sk.length>openBefore?sk[sk.length-1][1]:null);
+}
+function rankFxSoon(a,b,skin){
+  let tries=0;const go=()=>{if(++tries<400&&(document.body.classList.contains("editing")||P.fx)){setTimeout(go,300);return;}rankFx(a,b,skin);};
+  setTimeout(go,1100);
+}
+// the promotion / demotion scene
+function rankFx(a,b,skin){
+  const up=b>a,r=RANKS[b];
+  if(!S.anim){toast((up?"Promoted to ":"Demoted to ")+r[0]+(skin?" · unlocked the "+skin+" board":""),5200);return;}
+  const old=$(".rankfx");if(old)old.remove();
+  const el=document.createElement("div");el.className="rankfx "+(up?"up":"down");el.style.setProperty("--rk1",r[2]);el.style.setProperty("--rk2",r[3]);el.setAttribute("role","dialog");el.setAttribute("aria-label",(up?"Promoted to ":"Demoted to ")+r[0]);
+  let sp="";if(up)for(let i=0;i<44;i++){const an=Math.random()*360,d=140+Math.random()*320;sp+=`<i style="--a:${an.toFixed(0)}deg;--d:${d.toFixed(0)}px;--t:${(0.7+Math.random()*0.9).toFixed(2)}s;--w:${(3+Math.random()*5).toFixed(1)}px;background:${Math.random()<.5?r[2]:"#fff"}"></i>`;}
+  else for(let i=0;i<16;i++)sp+=`<i style="--x:${(Math.random()*240-120).toFixed(0)}px;--t:${(0.8+Math.random()*0.7).toFixed(2)}s;--w:${(4+Math.random()*7).toFixed(1)}px;--r:${(Math.random()*500-250).toFixed(0)}deg"></i>`;
+  el.innerHTML=`<div class="rf-bg"></div><div class="rf-rays"></div><div class="rf-ring"></div><div class="rf-ring r2"></div><div class="rf-flash"></div>
+    <div class="rf-stage"><div class="rf-old">${rankBadge(a,150)}</div><div class="rf-sparks">${sp}</div><div class="rf-new">${rankBadge(b,190)}</div></div>
+    <div class="rf-text"><div class="rf-k">${up?"Rank up":"Demoted"}</div><div class="rf-n">${r[0]}</div><div class="rf-s"><span class="num">${myElo()}</span> Elo · ${RANKS[a][0]} → ${r[0]}${skin?'<br><b>Unlocked: '+esc(skin)+' board</b>':""}</div><div class="rf-h">Click anywhere to continue</div></div>`;
+  document.body.appendChild(el);
+  const close=()=>{if(el.dataset.x)return;el.dataset.x=1;el.classList.add("out");setTimeout(()=>el.remove(),450);};
+  el.addEventListener("click",close);setTimeout(close,up?5600:4600);
+  try{if(up){Snd.play("rise");setTimeout(()=>Snd.play("clang"),1150);setTimeout(()=>Snd.play("win"),1500);}else{setTimeout(()=>Snd.play("slam"),1150);}}catch(e){}
+}
+function lbRows(){
+  const rows=BOTS.map(b=>({n:b.name,e:b.elo,k:"bot"}));rows.push({n:S.name||"Guest",e:myElo(),k:"me"});
+  if(typeof NET!=="undefined"&&NET.state==="on")NET.peers.filter(p=>!p.sameTab).forEach(p=>rows.push({n:netName(p),e:netElo(p),k:"on"}));
+  return rows.sort((x,y)=>y.e-x.e||(x.k==="me"?-1:1));
+}
+function renderRanks(){
+  const host=$("#ranksBody");if(!host)return;seasonRoll();
+  const e=myElo(),i=rankOf(e),r=RANKS[i],nx=RANKS[i+1],lo=r[1],hi=nx?nx[1]:lo+100,pct=nx?Math.max(3,Math.min(100,(e-lo)/(hi-lo)*100)):100,pk=peakRank();
+  const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+1,1),days=Math.max(1,Math.ceil((end-now)/864e5)),se=RT.season;
+  const day=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+  const rows=lbRows(),meAt=rows.findIndex(x=>x.k==="me")+1;
+  host.innerHTML=`
+  <div class="card rk-hero" style="--rk1:${r[2]};--rk2:${r[3]}">
+    <div class="rk-big">${rankBadge(i,132)}</div>
+    <div class="rk-hi"><small>Your rank</small><h2>${r[0]}</h2><div class="rk-elo"><b class="num">${e}</b><span>Elo${RT.rd>110?" · provisional":""}</span></div>
+      <div class="rk-bar" role="progressbar" aria-valuemin="${lo}" aria-valuemax="${hi}" aria-valuenow="${e}"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <div class="rk-next">${nx?`<span><b class="num">${nx[1]-e}</b> Elo to ${nx[0]}</span><span class="muted num">${lo} → ${nx[1]}</span>`:"<span>The highest rank in the game.</span>"}</div></div>
+    <div class="rk-facts"><div><small>Highest ever</small><b class="num">${RT.peak}</b><span>${rankBadge(pk,18)} ${RANKS[pk][0]}</span></div><div><small>Win streak</small><b class="num">${RT.streak}</b><span>${RT.streak>=3?"+"+Math.min(RT.streak+1,5)+" bonus on the next win":RT.streak===2?"+3 bonus on the next win":"bonus starts at 3 wins"}</span></div><div><small>Best streak</small><b class="num">${RT.best}</b><span>rated wins in a row</span></div></div>
+  </div>
+  <div class="rk-cols">
+    <div class="card rk-card"><div class="rk-h"><b>Leaderboard</b><span class="muted">You are #${meAt} of ${rows.length}</span></div><p class="muted rk-note">You, the bots, and everyone online right now.</p>
+      <div class="lb" id="lbList">${rows.map((x,n)=>{const ri=rankOf(x.e);return `<div class="lb-r${x.k==="me"?" me":""}"><span class="lb-n num">${n+1}</span>${rankBadge(ri,26)}<span class="lb-name"><b>${esc(x.n)}</b><small>${RANKS[ri][0]}${x.k==="me"?" · you":x.k==="on"?" · online now":" · bot"}</small></span><span class="lb-e num">${x.e}</span></div>`;}).join("")}</div></div>
+    <div class="card rk-card"><div class="rk-h"><b>Season</b><span class="muted">${seasonName(se.k)} · ${days} ${days===1?"day":"days"} left</span></div>
+      <div class="rk-season"><div>${rankBadge(rankOf(se.peak),54)}</div><div><b>Season best: ${RANKS[rankOf(se.peak)][0]}</b><small class="muted"><span class="num">${se.peak}</span> Elo peak · ${se.n} rated ${se.n===1?"game":"games"} · ${se.w} won</small></div></div>
+      <p class="muted rk-note">A season is one calendar month. When it ends, your best rank of the season is kept as a trophy. Your rating carries over.</p>
+      <div class="rk-h" style="margin-top:6px"><b>Trophies</b></div>
+      ${RT.seasons.length?'<div class="rk-troph">'+RT.seasons.map(x=>`<div title="${seasonName(x.k)}: peak ${x.peak}">${rankBadge(rankOf(x.peak),40)}<small>${seasonName(x.k).replace(/(\w{3})\w* /,"$1 ")}</small></div>`).join("")+"</div>":'<p class="muted rk-note">No finished seasons yet. Your first trophy arrives when this season ends, if you played a rated game in it.</p>'}
+      <div class="rk-h" style="margin-top:6px"><b>Rank history</b></div>
+      ${RT.ranks.length?'<div class="rk-hist">'+RT.ranks.slice(0,12).map(x=>`<div class="${x.b>x.a?"up":"down"}"><i>${x.b>x.a?"▲":"▼"}</i>${rankBadge(x.b,22)}<span><b>${x.b>x.a?"Promoted to ":"Demoted to "}${RANKS[x.b][0]}</b><small class="muted">${day(x.t)} · <span class="num">${x.e}</span> Elo</small></span></div>`).join("")+"</div>":'<p class="muted rk-note">No promotions or demotions yet. Rated games move your Elo, and crossing a rank line shows up here.</p>'}
+    </div>
+  </div>
+  <div class="card rk-card"><div class="rk-h"><b>All ranks</b><span class="muted">Each rank unlocks a board skin for good</span></div>
+    <div class="rk-ladder">${RANKS.map((x,k)=>{const sk=SKINS.find(z=>z[4]===k),open=k<=pk;return `<div class="rk-step${k===i?" cur":""}${open?" open":""}" style="--rk1:${x[2]};--rk2:${x[3]}">${rankBadge(k,44)}<div><b>${x[0]}</b><small class="num">${rankRange(k)}</small></div>${sk?`<button class="rk-skin" data-skin="${sk[0]}" ${open?"":"disabled"} title="${open?"Use the "+sk[1]+" board":"Reach "+x[0]+" to unlock"}"><span class="sw"><i style="background:${sk[2]}"></i><i style="background:${sk[3]}"></i><i style="background:${sk[3]}"></i><i style="background:${sk[2]}"></i></span><em>${sk[1]}${open?(S.board===sk[0]?" · in use":""):" · locked"}</em></button>`:'<span class="rk-skin none"><em>Starting rank</em></span>'}</div>`;}).join("")}</div></div>`;
+  const me=$("#lbList .me");if(me){const l=$("#lbList");l.scrollTop=Math.max(0,me.offsetTop-l.clientHeight/2);}
+}
+
 
 // ---------- data ----------
 const TIER=[
@@ -2590,16 +2814,17 @@ async function adminToggle(){
   if(P.mode==="game")renderGame();if(FULL.on)fullBar();
 }
 // ---------- routing ----------
-const VIEWS=["home","play","puzzles","online","four","analysis","games","review","profile","prefs"];
+const VIEWS=["home","play","puzzles","ranks","online","four","analysis","games","review","profile","prefs"];
 function go(v){if(location.hash==="#"+v)show();else location.hash=v;}
 function show(){
   let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v="home";
   if(v==="review"&&!R.rec){if(HISTORY.length)openReview(HISTORY[0],true);else v="games";}
   $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
-  {const T={home:"Home",play:"Play",puzzles:"Puzzles",online:"Online",four:"Four-player",analysis:"Analysis",games:"Games",review:"Game review",profile:"Profile",prefs:"Settings"};if($("#tbTitle"))$("#tbTitle").textContent=T[v]||"Tempo";}
+  {const T={home:"Home",play:"Play",puzzles:"Puzzles",ranks:"Ranks",online:"Online",four:"Four-player",analysis:"Analysis",games:"Games",review:"Game review",profile:"Profile",prefs:"Settings"};if($("#tbTitle"))$("#tbTitle").textContent=T[v]||"Tempo";}
   $$(".nav button").forEach(b=>{const on=b.dataset.go===v||(v==="review"&&b.dataset.go==="games");if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   if(v==="home")renderHome();if(v==="games")renderGames();if(v==="profile")renderProfile();if(v==="prefs")renderPrefs();if(v==="play")renderPlay();if(v==="four")fRender();if(v==="analysis"){aRender();aAnalyse();}else aStop();
   if(v==="puzzles")qzOpen();
+  if(v==="ranks")renderRanks();
   if(v==="online")netRender();
   if(FULL.on){if(["play","four","analysis","review"].indexOf(v)<0)setFull(false);else fullBar();}
   if(v!=="review")stopAnalysis();
@@ -2611,7 +2836,8 @@ function applySettings(){
   if(!THEMES[S.theme])S.theme="midnight";root.dataset.theme=S.theme;S.ui=THEMES[S.theme][1]?"light":"dark";root.dataset.ui=S.ui;
   {const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=THEMES[S.theme][2];}
   root.dataset.board=S.board;root.style.setProperty("--bs",S.size/100);
-  const bd=BOARDS.find(b=>b[0]===S.board),sl=bd?bd[2]:S.customL,sd=bd?bd[3]:S.customD,dk=root.dataset.ui==="dark";
+  if(S.board.indexOf("sk-")===0){const sk=SKINS.find(b=>b[0]===S.board);if(!sk||!skinOpen(sk))S.board="mono";}
+  const bd=ALLBOARDS().find(b=>b[0]===S.board),sl=bd?bd[2]:S.customL,sd=bd?bd[3]:S.customD,dk=root.dataset.ui==="dark";
   const lum=h=>{const n=parseInt(h.slice(1),16);return(0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;};
   root.style.setProperty("--sq-l",sl);root.style.setProperty("--sq-d",sd);
   root.classList.toggle("halo",lum(sd)<0.3);root.classList.toggle("halo-w",lum(sl)>0.93&&false);
@@ -2628,7 +2854,7 @@ function applySettings(){
   if($("#animBtn"))$("#animBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span>'+(S.anim?"Animations on":"Animations off")+"</span>";
   $("#soundBtn").innerHTML=(S.sound?IC.sound+"<span>Sound on</span>":IC.mute+"<span>Sound off</span>");
   netPush();
-  $$(".tb-tools .ghost").forEach(b=>{const t=b.textContent.trim();b.title=t;b.setAttribute("aria-label",t);});if($("#tbElo"))$("#tbElo").textContent=myElo();
+  $$(".tb-tools .ghost").forEach(b=>{const t=b.textContent.trim();b.title=t;b.setAttribute("aria-label",t);});if($("#tbElo")){$("#tbElo").textContent=myElo();const ri=rankOf(myElo());if($("#tbRank").dataset.r!==String(ri)){$("#tbRank").dataset.r=ri;$("#tbRank").innerHTML=rankBadge(ri,24);$("#tbRankN").textContent=RANKS[ri][0];}rankRing($("#chipAva"),ri);rankRing($("#profAva"),ri);}
   $("#chipAva").innerHTML=playerAva();$("#chipName").textContent=S.name||"Guest";
   const t=totals();$("#chipRec").textContent=`${myElo()} Elo · ${t.w}W ${t.l}L ${t.d}D`;
   root.style.setProperty("--r",S.radius==="sharp"?"5px":S.radius==="soft"?"24px":"14px");
@@ -2659,7 +2885,7 @@ function renderHome(){
   const hr=new Date().getHours();$("#dHello").textContent=(hr<5?"Good night":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening")+", "+(S.name||"Guest");
   $("#dContinue").innerHTML=P.mode==="game"&&!P.over?`<button class="d-cont" data-go="play"><i></i><span><b>Continue your game</b><small>${P.online?"Online against "+esc(P.online.name):P.pvp?"Against "+esc(P.friend||"a friend"):"Against "+esc(P.bot.name)} · move ${Math.floor(P.game.moves.length/2)+1}</small></span><em>Resume</em></button>`:"";
   const st=streakDays(),today=!!PUZ.days[dayOf(Date.now())]||HISTORY.some(r=>dayOf(r.id)===dayOf(Date.now())),wp=t.n?Math.round(t.w/t.n*100):0,dp=t.n?Math.round(t.d/t.n*100):0,lp=t.n?100-wp-dp:0;
-  $("#dStats").innerHTML=`<div class="card tile d-elo"><span>Rating</span><b class="num" data-count="${elo}">${elo}</b><small class="muted num">Peak ${RT.peak} · ${RT.n} rated</small><svg viewBox="0 0 120 38" preserveAspectRatio="none" aria-hidden="true"><polyline points="${h.length>1?pts:"0,20 120,20"}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>
+  $("#dStats").innerHTML=`<div class="card tile d-elo"><span>Rating</span><b class="num" data-count="${elo}">${elo}</b><small class="muted num">${RANKS[rankOf(elo)][0]} · peak ${RT.peak} · ${RT.n} rated</small><svg viewBox="0 0 120 38" preserveAspectRatio="none" aria-hidden="true"><polyline points="${h.length>1?pts:"0,20 120,20"}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>
     <div class="card tile"><span>Record</span><b class="num"><em data-count="${t.w}">${t.w}</em><i>W</i> <em data-count="${t.d}">${t.d}</em><i>D</i> <em data-count="${t.l}">${t.l}</em><i>L</i></b><div class="wld" title="${wp}% won, ${dp}% drawn, ${lp}% lost">${t.n?`<i class="w" style="width:${wp}%"></i><i class="d" style="width:${dp}%"></i><i class="l" style="width:${lp}%"></i>`:""}</div><small class="muted num">${t.n?`${wp}% won · ${dp}% drawn · ${lp}% lost`:"No games yet"}</small></div>
     <div class="card tile d-streak${st?" hot":""}"><span>Daily streak</span><b class="num"><em data-count="${st}">${st}</em><i>${st===1?"day":"days"}</i></b><small class="muted">${today?"Done for today. Come back tomorrow.":st?"Play or solve the puzzle today to keep it.":"Play a game or solve the puzzle to start one."}</small></div>
     <div class="card tile"><span>Puzzles solved</span><b class="num" data-count="${PUZ.n}">${PUZ.n}</b><small class="muted">${PUZ.days[dayOf(Date.now())]?"Today’s puzzle is solved.":"Today’s puzzle is waiting."}</small></div>`;
@@ -4033,14 +4259,14 @@ function finish(result,reason){
     if(!P.pvp||P.online){
       // admin help counts as a real rated result against bots; against a real person it stays unrated so nobody loses rating to an engine
       if(P.assisted&&P.online)P.rec.unrated="admin hints were used against a person";
-      else{const sc=outcome==="win"?1:outcome==="loss"?0:0.5;P.rec.dr=P.online?rateGame(P.online.elo||800,110,sc):rateGame(P.bot.elo,0,sc);P.rec.ra=myElo();}
+      else{const sc=outcome==="win"?1:outcome==="loss"?0:0.5,be=myElo();if(P.online)rateGame(P.online.elo||800,110,sc);else rateGame(P.bot.elo,0,sc);rankAfterGame(P.rec,be,sc);}
     }else P.rec.unrated="friend game";
     store.set("history",HISTORY);applySettings();
   }
   if(P.online)netResult(result,reason);
   renderGame();
   const card=document.createElement("div");card.id="resultCard";card.className="card result";
-  card.innerHTML=`<button class="x" aria-label="Close" data-a="close">×</button><h3>${esc(title)}</h3><p>${esc(why)} · ${Math.ceil(P.game.moves.length/2)} moves${recorded?"":" · not recorded"}</p>${recorded?(P.rec.unrated?`<div class="rdelta flat">Unrated: ${esc(P.rec.unrated)}</div>`:`<div class="rdelta ${P.rec.dr>0?"up":P.rec.dr<0?"down":"flat"}"><b class="num">${P.rec.ra}</b><span class="num">${signed(P.rec.dr)}</span><small>your rating</small></div>`):""}<div class="row">${P.online?'<button class="btn primary" data-a="lobby">Back to online lobby</button>':'<button class="btn primary" data-a="rematch">Rematch</button>'}${recorded?'<button class="btn" data-a="review">Review game</button>':""}${P.online?"":'<button class="btn" data-a="setup">Choose opponent</button>'}</div>`;
+  card.innerHTML=`<button class="x" aria-label="Close" data-a="close">×</button><h3>${esc(title)}</h3><p>${esc(why)} · ${Math.ceil(P.game.moves.length/2)} moves${recorded?"":" · not recorded"}</p>${recorded?(P.rec.unrated?`<div class="rdelta flat">Unrated: ${esc(P.rec.unrated)}</div>`:`<div class="rdelta ${P.rec.dr>0?"up":P.rec.dr<0?"down":"flat"}"><b class="num">${P.rec.ra}</b><span class="num">${signed(P.rec.dr)}</span><small>${rankBadge(rankOf(P.rec.ra),18)} ${RANKS[rankOf(P.rec.ra)][0]}</small></div>${P.rec.bonus?`<div class="rbonus">Win streak \u00d7${P.rec.streak} · +${P.rec.bonus} bonus Elo included</div>`:""}`):""}<div class="row">${P.online?'<button class="btn primary" data-a="lobby">Back to online lobby</button>':'<button class="btn primary" data-a="rematch">Rematch</button>'}${recorded?'<button class="btn" data-a="review">Review game</button>':""}${P.online?"":'<button class="btn" data-a="setup">Choose opponent</button>'}</div>`;
   card.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;endAction(b.dataset.a);});
   $("#bwrap").appendChild(card);
 }
@@ -4423,7 +4649,7 @@ function chalBar(){
   if(!el){el=document.createElement("div");el.id="chalBar";el.setAttribute("role","alertdialog");document.body.appendChild(el);
     el.addEventListener("click",e=>{const x=e.target.closest("[data-net]");if(x){netAct(x.dataset.net,x.dataset.peer);chalBar();}});}
   const k=from.peer+from.presence.inv.t;if(el.dataset.k===k)return;el.dataset.k=k;
-  el.innerHTML=`<div class="ava" style="background:#f0a04b;color:#3a2206">${esc(netName(from).charAt(0).toUpperCase())}</div><div class="cb-t"><b>${esc(netName(from))} <span class="elo num">${netElo(from)}</span> challenges you</b><small>You would play ${from.presence.inv.c?"White":"Black"}</small></div><button class="btn primary" data-net="accept" data-peer="${esc(from.peer)}">Accept</button><button class="btn" data-net="decline" data-peer="${esc(from.peer)}">Decline</button>`;
+  el.innerHTML=`<div class="ava" style="background:#f0a04b;color:#3a2206">${esc(netName(from).charAt(0).toUpperCase())}</div><div class="cb-t"><b>${esc(netName(from))} ${rankBadge(rankOf(netElo(from)),18)} <span class="elo num">${netElo(from)}</span> challenges you</b><small>You would play ${from.presence.inv.c?"White":"Black"}</small></div><button class="btn primary" data-net="accept" data-peer="${esc(from.peer)}">Accept</button><button class="btn" data-net="decline" data-peer="${esc(from.peer)}">Decline</button>`;
 }
 function netSync(){
   setTimeout(chalBar,0);
@@ -4513,7 +4739,7 @@ function netList(){
     else if(mine){st="Challenge sent. Waiting for an answer.";btn=`<button class="btn" data-net="cancel" data-peer="${esc(p.peer)}">Cancel</button>`;}
     else if(inGame){st="In a game";btn="";}
     else if(P.online&&!P.over){btn="";}
-    return `<div class="grow" style="cursor:default"><div class="ava" style="background:#f0a04b;color:#3a2206">${esc(n.charAt(0).toUpperCase())}</div><div class="g1"><b>${esc(n)} <span class="elo num">${netElo(p)}</span>${p.isMe?' <span class="muted">(your other tab)</span>':""}</b><small>${st}</small></div><div style="display:flex;gap:8px">${btn}</div></div>`;
+    return `<div class="grow" style="cursor:default"><div class="ava" style="background:#f0a04b;color:#3a2206">${esc(n.charAt(0).toUpperCase())}</div><div class="g1"><b>${esc(n)} ${rankBadge(rankOf(netElo(p)),18)} <span class="elo num">${netElo(p)}</span>${p.isMe?' <span class="muted">(your other tab)</span>':""}</b><small>${st}</small></div><div style="display:flex;gap:8px">${btn}</div></div>`;
   }).join("")+"</div>";
 }
 function netRender(){
@@ -4564,7 +4790,7 @@ const rng=(key,label,min,max,step)=>`<div class="field"><label for="r-${key}">${
 function renderPrefs(){
   $("#prefsBody").innerHTML=`
   <div class="card"><h2>Board and pieces</h2>
-    <div class="field"><span>Board colours</span><div class="swatches" data-key="board">${BOARDS.concat([["custom","Custom",S.customL,S.customD]]).map(b=>`<button type="button" data-v="${b[0]}" aria-pressed="${S.board===b[0]}"><div class="sw"><i style="background:${b[2]}"></i><i style="background:${b[3]}"></i><i style="background:${b[3]}"></i><i style="background:${b[2]}"></i></div>${b[1]}</button>`).join("")}</div></div>
+    <div class="field"><span>Board colours</span><div class="swatches" data-key="board">${BOARDS.concat([["custom","Custom",S.customL,S.customD]]).concat(SKINS).map(b=>`<button type="button" data-v="${b[0]}" aria-pressed="${S.board===b[0]}"${b.length>4&&!skinOpen(b)?' class="locked" data-lock="'+RANKS[b[4]][0]+'" title="Reach '+RANKS[b[4]][0]+' to unlock"':""}><div class="sw"><i style="background:${b[2]}"></i><i style="background:${b[3]}"></i><i style="background:${b[3]}"></i><i style="background:${b[2]}"></i></div>${b[1]}</button>`).join("")}</div></div>
     <div class="field"><span>Custom board colours</span><div class="colors"><label for="c-l">Light squares <input type="color" id="c-l" data-key="customL" value="${S.customL}"></label><label for="c-d">Dark squares <input type="color" id="c-d" data-key="customD" value="${S.customD}"></label></div></div>
     <div class="field"><span>Pieces</span><div class="swatches" data-key="pieces">${PSETS.map(p=>`<button type="button" data-v="${p[0]}" aria-pressed="${S.pieces===p[0]}"><div class="ps">${pieceSVG(2,p[0])}</div>${p[1]}</button>`).join("")}</div></div>
     ${rng("pscale","Piece size",75,125,5)}${rng("size","Board size",60,100,5)}
@@ -4618,6 +4844,7 @@ function buildShell(){
       <button data-go="online">${IC.globe}<span>Online</span><i class="badge" id="netBadge" hidden></i></button>
       <button data-go="four">${IC.four}<span>4-Player</span></button>
       <button data-go="puzzles">${IC.bolt}<span>Puzzles</span></button>
+      <button data-go="ranks">${I('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/>')}<span>Ranks</span></button>
       <button data-go="analysis">${IC.scope}<span>Analysis</span></button>
       <button data-go="games">${IC.games}<span>Games</span></button>
       <button data-go="profile">${IC.user}<span>Profile</span></button>
@@ -4632,7 +4859,7 @@ function buildShell(){
     <header class="topbar">
       <button class="tb-brand" data-go="home" aria-label="Home">${LOGO}</button>
       <div class="tb-title" id="tbTitle">Home</div>
-      <button class="tb-elo" data-go="profile" title="Your rating"><i></i><b class="num" id="tbElo"></b><span>Elo</span></button>
+      <button class="tb-elo" data-go="ranks" title="Your rank and rating"><span class="tb-rk" id="tbRank"></span><b class="num" id="tbElo"></b><span id="tbRankN">Elo</span></button>
       <button class="tb-br" id="tbBr" data-go="profile" title="Brilliant moves: this game / lifetime" hidden></button>
       <div class="tb-tools"><button class="ghost" id="themeBtn"></button><button class="ghost" id="soundBtn"></button><button class="ghost" id="animBtn"></button><button class="ghost" data-full="1" title="Full screen" aria-label="Full screen">${IC.full}<span>Full screen</span></button><button class="ghost" id="adminBtn"></button></div>
     </header>
@@ -4663,6 +4890,7 @@ function buildShell(){
       <div class="section-h"><h2>Featured opponents</h2><span class="muted">Strength rises with rating</span></div>
       <div class="bots" id="botGrid"></div>
     </section>
+    <section class="view" id="v-ranks"><div class="page-h"><h1>Ranks</h1><p>Win rated games to climb from Bronze to Chess God.</p></div><div id="ranksBody"></div></section>
     <section class="view" id="v-puzzles">
       <div class="page-h"><h1>Puzzles</h1><p>An endless run of checkmate puzzles. Solve them to earn XP and level up; they get harder as you climb.</p></div>
       <div class="table qz">
@@ -4779,6 +5007,7 @@ function wire(){
   $("#colorSeg").onclick=e=>{const b=e.target.closest("button");if(b){S.color=b.dataset.v;store.set("settings",S);renderSetup();}};
   $("#tcSeg").onclick=e=>{const b=e.target.closest("button");if(b){S.tc=b.dataset.v;store.set("settings",S);renderSetup();}};
   $("#startBtn").onclick=startGame;
+  $("#ranksBody").addEventListener("click",e=>{const b=e.target.closest("[data-skin]");if(!b||b.disabled)return;S.board=b.dataset.skin;applySettings();renderRanks();toast("Board skin applied.");});
   $("#netBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="netCode")netAct("joinroom");});
   $("#netBody").addEventListener("click",e=>{const b=e.target.closest("[data-net]");if(b)netAct(b.dataset.net,b.dataset.peer||b.dataset.code);const c=e.target.closest("[data-nc]");if(c){NET.color=c.dataset.nc;netRender();}});
   $("#netBody").addEventListener("input",e=>{if(e.target.id==="netSearch"){NET.q=e.target.value;netList();}});
@@ -4818,6 +5047,7 @@ function wire(){
   $("#nameInput").oninput=e=>{S.name=e.target.value.slice(0,18)||"Guest";applySettings();$("#profAva").innerHTML=playerAva();};
   $("#prefsBody").addEventListener("click",async e=>{
     const b=e.target.closest("[data-key] button");
+    if(b&&b.dataset.lock){toast("Reach "+b.dataset.lock+" to unlock this board.");return;}
     if(b){const k=b.parentElement.dataset.key;S[k]=b.dataset.v;applySettings();renderPrefs();if(k==="sndTheme")Snd.play("capture");return;}
     if(e.target.closest("[data-admin]")){adminToggle();return;}
     if(e.target.closest("#lookBtn")){LOOK_KEYS.forEach(k=>S[k]=DEFAULTS[k]);applySettings();renderPrefs();return;}
@@ -4859,7 +5089,7 @@ function init(){
   fInit();
   wire();applySettings();
   homeSync(false);syncBoard(PB,P.game,false);
-  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,FXR,FX3D,FXM,Snd,NET};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
+  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,FXR,FX3D,FXM,Snd,NET,RT,rankFx,rankAfterGame,renderRanks,applySettings};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
   setTimeout(()=>{try{if(S.fx==="movie"&&S.anim){FXR.init();FX3D.init();}}catch(e){}},2500);
   Engine.init();if(S.admin)ASF.load();netInit();setInterval(netWatch,2000);
   setInterval(tick,100);
