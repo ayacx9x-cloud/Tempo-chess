@@ -16,13 +16,24 @@ function loadPage() {
 }
 loadPage();
 
-// id -> { key, presence, res (open stream or null), gone (timer that removes a dropped player) }
+// id -> { key, presence, res (open stream or null), seen (last time we heard from them) }
 const players = new Map();
 let dirty = false;
-function snapshot() {
+function peerList() {
   const peers = [];
   for (const [id, p] of players) peers.push({ id, p: p.presence });
-  return "data: " + JSON.stringify({ peers }) + "\n\n";
+  return peers;
+}
+const snapshot = () => "data: " + JSON.stringify({ peers: peerList() }) + "\n\n";
+// any copy of the page (even a downloaded file) may talk to this lobby
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" };
+function player(id, key) {
+  let p = players.get(id);
+  if (p) return p.key === key ? p : null;
+  if (players.size >= MAX_PLAYERS) return undefined;
+  p = { key, presence: {}, res: null, seen: Date.now() };
+  players.set(id, p);
+  return p;
 }
 function broadcast() {
   if (dirty) return;
@@ -37,6 +48,8 @@ const okId = s => typeof s === "string" && /^[a-z0-9]{8,24}$/.test(s);
 
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x"), id = u.searchParams.get("id"), key = u.searchParams.get("key");
+  for (const k in CORS) res.setHeader(k, CORS[k]);
+  if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
 
   if (req.method === "GET" && (u.pathname === "/" || u.pathname === "/index.html")) {
     const gz = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
@@ -48,38 +61,42 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method === "GET" && u.pathname === "/healthz") {
-    res.writeHead(200, { "Content-Type": "application/json" });
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     return res.end(JSON.stringify({ ok: true, players: players.size }));
   }
 
   // the live stream: one per open tab
   if (req.method === "GET" && u.pathname === "/events") {
     if (!okId(id) || !okId(key)) { res.writeHead(400); return res.end("bad id"); }
-    let p = players.get(id);
-    if (p && p.key !== key) { res.writeHead(403); return res.end("taken"); }
-    if (!p) {
-      if (players.size >= MAX_PLAYERS) { res.writeHead(503); return res.end("full"); }
-      p = { key, presence: {}, res: null, gone: null };
-      players.set(id, p);
-    }
-    clearTimeout(p.gone); p.gone = null;
+    const p = player(id, key);
+    if (p === null) { res.writeHead(403); return res.end("taken"); }
+    if (!p) { res.writeHead(503); return res.end("full"); }
     if (p.res) { try { p.res.end(); } catch (e) {} }
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache, no-transform", Connection: "keep-alive", "X-Accel-Buffering": "no" });
-    res.write("retry: 1500\n\ndata: " + JSON.stringify({ hello: id }) + "\n\n");
-    p.res = res;
-    req.on("close", () => {
-      if (p.res !== res) return;
-      p.res = null;
-      // a short grace period so a brief network drop does not end a game
-      p.gone = setTimeout(() => { if (players.get(id) === p && !p.res) { players.delete(id); broadcast(); } }, GRACE_MS);
-    });
+    // the padding pushes the greeting through proxies that hold back small responses
+    res.write(":" + " ".repeat(2048) + "\nretry: 1500\n\ndata: " + JSON.stringify({ hello: id }) + "\n\n");
+    p.res = res; p.seen = Date.now();
+    req.on("close", () => { if (p.res === res) { p.res = null; p.seen = Date.now(); } });
     return broadcast();
+  }
+
+  // for networks that hold streams back: the page asks for the list about once a second instead
+  if (req.method === "GET" && u.pathname === "/poll") {
+    if (!okId(id) || !okId(key)) { res.writeHead(400); return res.end("bad id"); }
+    const had = players.has(id), p = player(id, key);
+    if (p === null) { res.writeHead(403); return res.end("taken"); }
+    if (!p) { res.writeHead(503); return res.end("full"); }
+    p.seen = Date.now();
+    if (!had) broadcast();
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    return res.end(JSON.stringify({ fresh: !had, peers: peerList() }));
   }
 
   // a presence update: keys set to null are removed
   if (req.method === "POST" && u.pathname === "/presence") {
-    const p = okId(id) ? players.get(id) : null;
-    if (!p || p.key !== key) { res.writeHead(403); return res.end("no"); }
+    const p = okId(id) && okId(key) ? player(id, key) : null;
+    if (!p) { res.writeHead(403); return res.end("no"); }
+    p.seen = Date.now();
     let body = "", over = false;
     req.on("data", c => { body += c; if (body.length > MAX_PRESENCE) { over = true; req.destroy(); } });
     req.on("end", () => {
@@ -103,5 +120,11 @@ const server = http.createServer((req, res) => {
 
 // keep idle streams open through proxies
 setInterval(() => { for (const p of players.values()) if (p.res) p.res.write(": ping\n\n"); }, 20000);
+// a player with no open stream who has been silent for the grace period has left
+setInterval(() => {
+  let gone = false;
+  for (const [id, p] of players) if (!p.res && Date.now() - p.seen > GRACE_MS) { players.delete(id); gone = true; }
+  if (gone) broadcast();
+}, 4000);
 
 server.listen(PORT, () => console.log("Tempo Chess is running on port " + PORT));
