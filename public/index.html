@@ -2224,7 +2224,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,ntc:"none",variant:"std",size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 84 · 2 Dec";
+const BUILD="Build 85 · 2 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==1){S.admin=false;S.av=1;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -2674,7 +2674,7 @@ class Board{
   paint(){
     for(const[sq,c]of this.cells){
       c.classList.toggle("last",!!this.last&&(this.last[0]===sq||this.last[1]===sq));
-      c.classList.toggle("chk",this.chk===sq);c.classList.toggle("sel",this.sel===sq);c.classList.toggle("pre",!!this.pre&&(this.pre[0]===sq||this.pre[1]===sq));
+      c.classList.toggle("chk",this.chk===sq);c.classList.toggle("sel",this.sel===sq);c.classList.toggle("pre",!!this.pre&&this.pre.indexOf(sq)>=0);
       const t=S.hints?this.targets.get(sq):0;c.classList.toggle("dot",t===1);c.classList.toggle("ring",t===2);
     }
     for(const[sq,p]of this.pieces)p.el.classList.toggle("lift",sq===this.sel);
@@ -2684,7 +2684,7 @@ class Board{
   sqAt(e){const r=this.el.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);
     if(x<0||x>7||y<0||y>7)return -1;return(this.flip?y:7-y)*16+(this.flip?7-x:x);}
   down(e){
-    if(this.pre&&this.ctl.cancelPre&&!e.button||this.pre&&this.ctl.cancelPre&&e.button===2){this.ctl.cancelPre();if(e.button===2){e.preventDefault();return;}}
+    if(this.pre&&this.ctl.cancelPre&&e.button===2){this.ctl.cancelPre();e.preventDefault();return;}
     if(e.button===2){const s=this.sqAt(e);if(s>=0&&!this.drag){this.rdrag=s;try{this.el.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}return;}
     if(e.button||this.promoEl||(e.target.closest&&e.target.closest(".result")))return;
     this.clearNotes();
@@ -2693,7 +2693,7 @@ class Board{
     const p=this.pieces.get(sq);
     if(p&&this.ctl.canMove(sq)){const was=this.sel===sq;this.select(sq);this.drag={sq,el:p.el,x:e.clientX,y:e.clientY,on:false,was,id:e.pointerId};
       try{this.el.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}
-    else this.clearSel();
+    else{this.clearSel();if(this.pre&&this.ctl.cancelPre)this.ctl.cancelPre();}
   }
   move(e){if(this.rdrag!=null){const t=this.sqAt(e);this.drawNotes(t>=0&&t!==this.rdrag?this.rdrag+"-"+t:null);return;}
     const d=this.drag;if(!d)return;
@@ -3201,8 +3201,16 @@ const sideName=color=>who(color).name;
 function bottomColor(){return P.mode==="game"&&P.pvp&&S.flipTurn&&!P.over?P.game.c.turn():P.color;}
 // pre-moves: while the opponent is thinking you can line up your reply; it is played the instant their move lands, if it is still legal
 const preOn=()=>P.mode==="game"&&P.view==null&&!P.over&&!P.fx&&!P.pvp&&S.premove!==false&&P.game.c.turn()!==P.color;
+// the position as it would look after every queued pre-move, so the next one can start from there
+function preVirt(){
+  const c=P.game.c,v=new Array(128).fill(0);for(let q=0;q<120;q++)if(!(q&0x88))v[q]=c.at(q);
+  for(const pr of(P.pre||[])){const f=pr[0],t=pr[1],p=v[f];if(!p)continue;v[f]=0;
+    if((p&7)===6&&Math.abs(t-f)===2){const rf=t>f?f+3:f-4,rt=t>f?f+1:f-1;if((v[rf]&7)===4){v[rt]=v[rf];v[rf]=0;}}
+    const r=t>>4;v[t]=((p&7)===1&&(r===7||r===0))?(p&8)|5:p;}
+  return v;
+}
 function preTargets(sq){
-  const m=new Map(),c=P.game.c,p=c.at(sq),t=p&7,add=d=>{if(!(d&0x88)&&d!==sq)m.set(d,c.at(d)?2:1);};if(!p)return m;
+  const m=new Map(),v=preVirt(),p=v[sq],t=p&7,add=d=>{if(!(d&0x88)&&d!==sq)m.set(d,v[d]?2:1);};if(!p)return m;
   const ray=ds=>{for(const d of ds){let x=sq+d;while(!(x&0x88)){add(x);x+=d;}}};
   if(t===1){const f=P.color?-16:16,r=sq>>4;add(sq+f);if(r===(P.color?6:1))add(sq+2*f);add(sq+f-1);add(sq+f+1);}
   else if(t===2)for(const d of[33,31,18,14,-33,-31,-18,-14])add(sq+d);
@@ -3210,22 +3218,34 @@ function preTargets(sq){
   else if(t===6){for(const d of[17,15,-17,-15,16,-16,1,-1])add(sq+d);if(sq===(P.color?116:4)){add(sq+2);add(sq-2);}}
   return m;
 }
-function clearPre(){if(!P.pre&&!(PB&&PB.pre))return;P.pre=null;if(PB){PB.pre=null;PB.paint();}}
+// show the queued pre-moves on the board: pieces stand where they will go, and every square involved is tinted
+function preShow(){
+  if(!PB||!P.pre||!P.pre.length||P.view!=null||P.over||P.mode!=="game")return;
+  const v=preVirt();PB.pre=[];for(const pr of P.pre)PB.pre.push(pr[0],pr[1]);PB.setPosition(q=>v[q],true);PB.paint();
+}
+function clearPre(){
+  const had=!!(P.pre&&P.pre.length);P.pre=null;if(!PB)return;const hadB=!!PB.pre;PB.pre=null;
+  if(had&&P.mode==="game"&&P.view==null)syncBoard(PB,P.game,false);else if(hadB)PB.paint();
+}
 function firePre(){
-  const pr=P.pre;if(!pr)return;const tok=P.token,n=P.game.moves.length;
+  const q=P.pre;if(!q||!q.length)return;const tok=P.token,n=P.game.moves.length;
   setTimeout(()=>{
-    if(P.pre!==pr)return;clearPre();
-    if(tok!==P.token||P.over||P.fx||P.mode!=="game"||P.view!=null||P.game.moves.length!==n||P.game.c.turn()!==P.color)return;
-    const o=optionsFor(P.game,pr[0],pr[1]);if(!o.length)return;
-    PB.clearSel();playCtl.move(o.find(u=>u.endsWith("q"))||o[0],false);
+    if(P.pre!==q||!q.length)return;
+    if(tok!==P.token||P.over||P.fx||P.mode!=="game"||P.view!=null||P.game.moves.length!==n||P.game.c.turn()!==P.color){clearPre();return;}
+    const pr=q.shift(),o=optionsFor(P.game,pr[0],pr[1]);
+    if(!o.length){clearPre();return;}
+    PB.clearSel();PB.pre=null;
+    if(!playCtl.move(o.find(u=>u.endsWith("q"))||o[0],false)){clearPre();return;}
+    if(P.over||!q.length||P.pre!==q){if(P.pre===q)P.pre=null;PB.pre=null;PB.paint();return;}
+    preShow();
   },S.anim?170:40);
 }
 const playCtl={
-  canMove:sq=>{const c=P.game.c,p=c.at(sq);if(preOn())return p!==0&&(p&8)===P.color;return P.mode==="game"&&P.view==null&&!P.over&&(P.pvp||c.turn()===P.color)&&p!==0&&(p&8)===c.turn();},
+  canMove:sq=>{const c=P.game.c,p=c.at(sq);if(preOn()){const vp=preVirt()[sq];return vp!==0&&(vp&8)===P.color;}return P.mode==="game"&&P.view==null&&!P.over&&(P.pvp||c.turn()===P.color)&&p!==0&&(p&8)===c.turn();},
   targets:sq=>preOn()?preTargets(sq):targetsFor(P.game,sq),options:(f,t)=>preOn()?(preTargets(f).has(t)?["pre"+f+"-"+t]:[]):optionsFor(P.game,f,t),
   cancelPre:()=>clearPre(),
   move:(u,inst)=>{
-    if(u.indexOf("pre")===0){if(!preOn())return false;const a=u.slice(3).split("-");P.pre=[+a[0],+a[1]];PB.pre=P.pre;PB.paint();return false;}
+    if(u.indexOf("pre")===0){if(!preOn())return false;const a=u.slice(3).split("-");if(!P.pre)P.pre=[];if(P.pre.length>=40)return false;P.pre.push([+a[0],+a[1]]);preShow();return true;}
     const info=P.game.play(u);if(!info)return false;afterMove(info,inst,false);return true;}
 };
 function say(t,dots){const el=$("#say");if(el.textContent!==t){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");}el.textContent=t;el.classList.toggle("dots",!!dots);}
@@ -3283,7 +3303,7 @@ const VG=new Game();
 function viewGo(n){
   if(P.mode!=="game"||P.fx)return;const len=P.game.moves.length;n=Math.max(0,Math.min(len,n));
   $$(".qbadge,.qchip",PB.el).forEach(x=>x.remove());PB.clearSel();PB.setHint(null);
-  if(n>=len){if(P.view==null)return;P.view=null;syncBoard(PB,P.game,true);}
+  if(n>=len){if(P.view==null)return;P.view=null;syncBoard(PB,P.game,true);preShow();}
   else{if(P.view===n)return;P.view=n;VG.start=P.game.start||null;VG.load(P.game.moves,n);syncBoard(PB,VG,true);Snd.play("move");}
   renderGame();
 }
@@ -4267,7 +4287,7 @@ function afterMove(info,inst,byBot){
     renderGame();return;
   }
   renderGame();
-  if(!byBot)requestBot(info);else{if(!P.pre&&PB.sel>=0&&!PB.drag)PB.select(PB.sel);firePre();}
+  if(!byBot)requestBot(info);else{if(!(P.pre&&P.pre.length)&&PB.sel>=0&&!PB.drag)PB.select(PB.sel);firePre();}
 }
 
 // ---------- admin: Space shows the best move ----------
@@ -5390,7 +5410,7 @@ function renderPrefs(){
     <div class="field"><span>Sound style</span>${seg("sndTheme",[["clack","Clack"],["wood","Wood"],["glass","Glass"],["pop","Soft pop"]])}</div>
     ${tog("uiSound","Button click sounds")}
     ${tog("music","Checkmate boom and ending chord")}
-    ${tog("chatter","Bot chat messages")}${tog("chat","Chat (lobby and in online games)")}${tog("premove","Pre-moves (line up your reply while the opponent thinks)")}${tog("autoQueen","Always promote to a queen")}
+    ${tog("chatter","Bot chat messages")}${tog("chat","Chat (lobby and in online games)")}${tog("premove","Pre-moves (line up as many replies as you like while the opponent thinks)")}${tog("autoQueen","Always promote to a queen")}
     <div class="field"><span>Default clock</span>${seg("tc",TCS)}</div>
   </div>
   <div class="card"><h2>Engine and data</h2>
