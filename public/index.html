@@ -1693,6 +1693,55 @@ body.still .ava.rkring.rt4{animation:none}
 .cab-i .cup{filter:drop-shadow(0 6px 14px rgba(255,190,40,.45))}
 .cab-i b{font:700 14px var(--display)}.cab-i small{color:var(--muted);font-size:12px;line-height:1.4}
 .cupfx .rf-new .rk{filter:drop-shadow(0 0 26px rgba(255,207,74,.75))}
+.btn.mod.gold{border-color:color-mix(in srgb,#ffcf4a 55%,var(--hair));color:#ffd870;background:color-mix(in srgb,#ffcf4a 9%,transparent)}.btn.mod.gold:hover{background:color-mix(in srgb,#ffcf4a 22%,transparent)}
+
+/* chat made visible: dock, previews, speech bubbles */
+.chat-hero{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent)}
+.chat-hero .gc-list.lob{min-height:170px;max-height:320px;background:var(--well);border:1px solid var(--hair);border-radius:14px;padding:10px}
+.chat-hero .gc-form input{height:46px;font-size:15px}
+.gchat{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--hair));border-radius:16px;padding:12px!important;background:color-mix(in srgb,var(--accent) 5%,transparent);margin:0 14px}
+.gc-head b{display:flex;align-items:center;gap:9px;font:700 14px var(--display)}
+#chatDock{position:fixed;right:18px;bottom:18px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+#chatDock[hidden]{display:none}#chatDock>*{pointer-events:auto}
+#fabBox:not([hidden])~#chatDock{bottom:74px}
+#dockBtn{display:flex;align-items:center;gap:9px;height:50px;padding:0 20px 0 16px;border-radius:99px;border:1px solid color-mix(in srgb,var(--accent) 60%,var(--line));background:var(--surface);color:var(--text);font:700 15px var(--display);cursor:pointer;box-shadow:0 12px 34px rgba(0,0,0,.5);position:relative;transition:transform .2s var(--ease),box-shadow .2s}
+#dockBtn:hover{transform:translateY(-2px)}#dockBtn svg{width:20px;height:20px}
+#dockBtn.has{animation:dockpulse 1.4s ease-in-out infinite;border-color:#3ddc84}
+@keyframes dockpulse{0%,100%{box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 0 0 rgba(61,220,132,.55)}50%{box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 0 10px rgba(61,220,132,0)}}
+#dockBadge{position:absolute;top:-7px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#ff4d4d;color:#fff;font:700 12px/22px var(--mono);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+#dockBadge[hidden]{display:none}
+#dockPrev{max-width:300px;padding:10px 14px;border-radius:16px 16px 4px 16px;background:var(--surface);border:1px solid #3ddc84;box-shadow:0 14px 36px rgba(0,0,0,.55);cursor:pointer;display:flex;flex-direction:column;gap:2px}
+#dockPrev[hidden]{display:none}#dockPrev.in{animation:chatpop .35s var(--ease)}
+#dockPrev small{font:600 9.5px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#3ddc84}
+#dockPrev b{font:700 13px var(--display)}#dockPrev span{font-size:14px;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@keyframes chatpop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+#dockPanel{width:min(360px,calc(100vw - 24px));padding:14px;border-radius:20px;background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 22px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px;animation:chatpop .28s var(--ease)}
+#dockPanel[hidden]{display:none}
+#dockPanel .gc-list{height:min(320px,46vh);max-height:none;background:var(--well);border:1px solid var(--hair);border-radius:14px;padding:10px}
+.dk-h{display:flex;align-items:center;gap:8px}#dockTabs{display:flex;gap:6px;flex:1;min-width:0}
+#dockTabs button{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;border:1px solid var(--hair);background:transparent;color:var(--muted);font:700 13px var(--display);cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dockTabs button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+#dockTabs em{font:500 11px var(--sans);font-style:normal;opacity:.75}
+#dockTabs i{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ff4d4d;color:#fff;font:700 11px/18px var(--mono);font-style:normal;text-align:center}
+#dockX{width:34px;height:34px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--text);font-size:20px;line-height:1;cursor:pointer;flex:none}
+.say-b{position:absolute;left:10px;top:10px;z-index:32;max-width:min(72%,340px);padding:9px 13px;border-radius:4px 16px 16px 16px;background:var(--surface);border:1px solid #3ddc84;box-shadow:0 12px 30px rgba(0,0,0,.55);font-size:14.5px;line-height:1.35;overflow-wrap:anywhere;pointer-events:none;animation:sayin 5.6s var(--ease) both}
+.say-b b{display:block;font:700 11px var(--display);color:#3ddc84;letter-spacing:.04em;margin-bottom:2px}
+@keyframes sayin{0%{opacity:0;transform:translateY(-10px) scale(.92)}6%{opacity:1;transform:none}90%{opacity:1}100%{opacity:0}}
+body.cine #chatDock,body.editing #chatDock{opacity:0;pointer-events:none}
+body.full #chatDock{right:auto;left:var(--fm,14px);bottom:var(--fm,14px);align-items:flex-start}
+body.full #dockPrev{border-radius:16px 16px 16px 4px}
+@media (max-width:760px){#chatDock{right:12px;bottom:78px}#fabBox:not([hidden])~#chatDock{bottom:150px}#dockBtn{height:44px;padding:0 14px}#dockBtn span{display:none}.gchat{margin:0}}
+
+/* admin announcement banner */
+#annBar{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:420;width:min(680px,calc(100vw - 24px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 16px 16px 18px;border-radius:20px;background:linear-gradient(135deg,#2a1f00,#151006);border:1.5px solid #ffcf4a;box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 0 6px rgba(255,207,74,.14),0 0 60px rgba(255,207,74,.25);color:#fff;cursor:pointer;animation:annin .5s var(--ease)}
+#annBar.out{opacity:0;transform:translate(-50%,-20px);transition:opacity .3s,transform .3s}
+#annBar>i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#ffcf4a;color:#2a1c00;animation:annring 1.2s ease-in-out 3}
+#annBar>i svg{width:26px;height:26px}
+#annBar small{font:700 10.5px var(--display);letter-spacing:.18em;text-transform:uppercase;color:#ffcf4a}
+#annBar p{margin:3px 0 0;font:700 clamp(16px,2.4vw,21px)/1.3 var(--display);overflow-wrap:anywhere}
+#annBar button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+@keyframes annin{from{opacity:0;transform:translate(-50%,-40px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes annring{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
 </style>
 </head>
 <body>
@@ -2224,7 +2273,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,ntc:"none",variant:"std",size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 86 · 2 Dec";
+const BUILD="Build 90 · 2 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==1){S.admin=false;S.av=1;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -2296,7 +2345,7 @@ function rankFxSoon(a,b,skin){
 // the promotion / demotion scene
 function rankFx(a,b,skin){
   const up=b>a,r=RANKS[b];
-  if(!S.anim){toast((up?"Promoted to ":"Demoted to ")+r[0]+(skin?" · unlocked the "+skin+" board":""),5200);return;}
+  if(!S.anim||autoLoop()){toast((up?"Promoted to ":"Demoted to ")+r[0]+(skin?" · unlocked the "+skin+" board":""),5200);return;}
   const old=$(".rankfx");if(old)old.remove();
   const el=document.createElement("div");el.className="rankfx "+(up?"up":"down");el.style.setProperty("--rk1",r[2]);el.style.setProperty("--rk2",r[3]);el.setAttribute("role","dialog");el.setAttribute("aria-label",(up?"Promoted to ":"Demoted to ")+r[0]);
   let sp="";if(up)for(let i=0;i<44;i++){const an=Math.random()*360,d=140+Math.random()*320;sp+=`<i style="--a:${an.toFixed(0)}deg;--d:${d.toFixed(0)}px;--t:${(0.7+Math.random()*0.9).toFixed(2)}s;--w:${(3+Math.random()*5).toFixed(1)}px;background:${Math.random()<.5?r[2]:"#fff"}"></i>`;}
@@ -2378,12 +2427,12 @@ const BOTS=[
   style:"Deep calculation, opening theory, positional judgement and precise endgames.",desc:"Engine-grade accuracy at full strength. Built to test experienced players. Expect no gifts."}
 ];
 BOTS.forEach((b,i)=>{b.level=i+1;b.lines=Object.assign({greet:b.greet},TIER[i>>1]);});
-// PD: the weakest opponent there is. It looks at every move it has and picks the one that is worst for itself.
-{const pd={id:"pd",name:"PD",elo:1,diff:"Always blunders",color:"#9aa3ad",book:0,err:[0,0],think:[450,950],eng:{rand:1,depth:1,q:false,noise:400},worst:true,level:0,greet:"I have a plan. It is a terrible plan.",
-  style:"Finds the worst move in every position and plays it.",desc:"PD gives away pieces, walks into checkmates and never takes anything for free. Rated 1, the lowest rating in the game."};
- pd.lines=Object.assign({},TIER[0],{greet:pd.greet,think:["Hmm, which move loses fastest?","Let me find something truly bad.","Thinking. Badly."],better:"Wait, I found something even worse."});BOTS.unshift(pd);}
+// MIN: the weakest opponent there is. It looks at every move it has and picks the one that is worst for itself.
+{const mn={id:"min",name:"MIN",elo:1,diff:"Always blunders",color:"#9aa3ad",book:0,err:[0,0],think:[450,950],eng:{rand:1,depth:1,q:false,noise:400},worst:true,level:0,greet:"I have a plan. It is a terrible plan.",
+  style:"Finds the worst move in every position and plays it.",desc:"MIN gives away pieces, walks into checkmates and never takes anything for free. Rated 1, the lowest rating in the game."};
+ mn.lines=Object.assign({},TIER[0],{greet:mn.greet,think:["Hmm, which move loses fastest?","Let me find something truly bad.","Thinking. Badly."],better:"Wait, I found something even worse."});BOTS.unshift(mn);}
 const CHEAP={depth:1,q:true,noise:60};
-const botById=id=>BOTS.find(b=>b.id===id)||BOTS[1];
+const botById=id=>BOTS.find(b=>b.id===(id==="pd"?"min":id))||BOTS.find(b=>b.id==="dot")||BOTS[1];
 const TCS=[["none","No clock"],["1|0","1 min"],["3|2","3 | 2"],["5|0","5 min"],["10|0","10 min"],["15|10","15 | 10"],["30|0","30 min"]];
 const BOARDS=[["mono","Black & White","#f4f4f2","#353535"],["forest","Forest","#e6ead0","#5f8f5a"],["walnut","Walnut","#ecd9b4","#a87c54"],["slate","Slate","#dfe6ec","#6d89a4"],["plum","Plum","#e3dcea","#7a639c"],["stone","Stone","#dededa","#8b8e88"],["ocean","Ocean","#d9eef2","#3f8fa3"],["rose","Rose","#f6e1e1","#c0707a"],["sand","Sand","#f3ead2","#c9a86a"],["night","Night","#9198aa","#343a4c"]];
 const PSETS=[["soft","Soft"],["standard","Standard"],["bold","Bold"],["outline","Outline"],["classic","Classic"],["modern","Modern"],["tokens","Tokens"]];
@@ -2914,7 +2963,7 @@ function codeDlg(){
   });
 }
 function adminLock(){
-  S.admin=false;AUTO.on=false;autoLabel();H.id++;ASF.stop();if(H.w){try{H.w.terminate();}catch(e){}H.w=null;}
+  S.admin=false;AUTO.on=false;AUTO.loop=false;autoLabel();H.id++;ASF.stop();if(H.w){try{H.w.terminate();}catch(e){}H.w=null;}
   boards.forEach(b=>b.setHint(null));if(F.hint){F.hint=null;if($("#v-four").classList.contains("on"))fRender();}
   toast("Admin locked. Enter the code to unlock it again.");applySettings();if($("#v-prefs").classList.contains("on"))renderPrefs();
   if(P.mode==="game")renderGame();if(FULL.on)fullBar();
@@ -4282,7 +4331,7 @@ function judgeKick(){
 function afterMove(info,inst,byBot){
   P.view=null;$$(".qchip",PB.el).forEach(x=>x.remove());judgeKick();if(!byBot)brCheck();
   if(P.tc)P.t[P.game.c.turn()?0:1]+=P.tc.inc*1000;
-  const pre=P.game.c.status(),cine=pre.over&&pre.reason==="checkmate"&&!calmMotion()&&S.mateAnim!==false;
+  const pre=P.game.c.status(),cine=pre.over&&pre.reason==="checkmate"&&!calmMotion()&&S.mateAnim!==false&&!autoLoop();
   if(cine&&!inst){PB.el.style.setProperty("--spd","1.35s");PB.mvMs=1700;PB.outMs=1500;}
   const st=syncBoard(PB,P.game,!inst);
   if(cine){
@@ -4399,8 +4448,25 @@ function fullBar(){
   const inPlay=$("#v-play").classList.contains("on")&&P.mode==="game"&&!P.over;
   $("#fbUndo").hidden=!inPlay||!!P.online||!S.admin;$("#fbResign").hidden=!inPlay;
 }
-const AUTO={on:false,key:""};
-function autoLabel(){const b=$("#autoFab");if(b){b.textContent=AUTO.on?"Auto play: on":"Auto play: off";b.classList.toggle("primary",AUTO.on);}}
+const AUTO={on:false,key:"",loop:false,n:0,w:0,l:0,d:0};
+// auto replay: with auto play on, a finished bot game restarts by itself and the long animations are skipped
+const autoLoop=()=>AUTO.loop&&AUTO.on&&S.admin&&P.mode==="game"&&!P.online&&!P.pvp;
+function autoLabel(){const b=$("#autoFab");if(b){b.textContent=AUTO.on?"Auto play: on":"Auto play: off";b.classList.toggle("primary",AUTO.on);}
+  const l=$("#loopFab");if(l){l.textContent=AUTO.loop?"Auto replay: on":"Auto replay: off";l.classList.toggle("primary",AUTO.loop);}}
+function loopToggle(){
+  AUTO.loop=!AUTO.loop;
+  if(!AUTO.loop){autoLabel();toast("Auto replay is off."+(AUTO.n?" Played "+AUTO.n+": "+AUTO.w+" won, "+AUTO.l+" lost, "+AUTO.d+" drawn.":""));return;}
+  AUTO.n=AUTO.w=AUTO.l=AUTO.d=0;
+  if(!AUTO.on){AUTO.on=true;AUTO.key="";}
+  autoLabel();
+  if(P.online&&P.mode==="game"&&!P.over||P.pvp&&P.mode==="game"&&!P.over){toast("Auto replay is on. It runs in bot games: start one and it keeps going.");return;}
+  toast("Auto replay is on. Bot games restart by themselves and skip the animations.");
+  if(P.mode==="game"&&P.over&&!P.online&&!P.pvp)loopNext(300);else if(P.mode==="game")autoStep();
+}
+function loopNext(ms){
+  setTimeout(()=>{if(!AUTO.loop||!AUTO.on||!S.admin||P.mode!=="game"||!P.over||P.fx||P.online||P.pvp||!$("#v-play").classList.contains("on"))return;
+    $$(".rankfx").forEach(x=>x.remove());startGame();},ms);
+}
 function autoStep(){
   if(!AUTO.on||!S.admin||P.mode!=="game"||P.over||P.fx||P.pvp||P.game.c.turn()!==P.color)return;
   if(!$("#v-play").classList.contains("on"))return;
@@ -4410,7 +4476,7 @@ function autoStep(){
     setTimeout(()=>{if(!AUTO.on||P.over||P.mode!=="game"||P.pvp||P.game.c.turn()!==P.color||P.game.c.fen()+P.game.moves.length!==key)return;PB.clearSel();playCtl.move(u,false);},40);}});
 }
 function autoToggle(){
-  AUTO.on=!AUTO.on;AUTO.key="";autoLabel();
+  AUTO.on=!AUTO.on;AUTO.key="";if(!AUTO.on)AUTO.loop=false;autoLabel();
   if(!AUTO.on){H.id++;ASF.stop();toast("Auto play is off.");return;}
   toast(P.mode==="game"&&P.pvp&&!P.over?"Auto play does not run in same-screen friend games.":P.online&&P.mode==="game"&&!P.over?"Auto play is on. It plays your moves, and the result counts for your rating.":"Auto play is on. It plays your moves, and bot games count for your rating.");
   autoStep();
@@ -4498,6 +4564,8 @@ function finish(result,reason){
   card.innerHTML=`<button class="x" aria-label="Close" data-a="close">×</button><h3>${esc(title)}</h3><p>${esc(why)} · ${Math.ceil(P.game.moves.length/2)} moves${recorded?"":" · not recorded"}</p>${recorded?(P.rec.unrated?`<div class="rdelta flat">Unrated: ${esc(P.rec.unrated)}</div>`:`<div class="rdelta ${P.rec.dr>0?"up":P.rec.dr<0?"down":"flat"}"><b class="num">${P.rec.ra}</b><span class="num">${signed(P.rec.dr)}</span><small>${rankBadge(rankOf(P.rec.ra),18)} ${RANKS[rankOf(P.rec.ra)][0]}</small></div>${P.rec.bonus?`<div class="rbonus">Win streak \u00d7${P.rec.streak} · +${P.rec.bonus} bonus Elo included</div>`:""}`):""}<div class="row">${P.online?'<button class="btn primary" data-a="lobby">Back to online lobby</button>':'<button class="btn primary" data-a="rematch">Rematch</button>'}${recorded?'<button class="btn" data-a="review">Review game</button>':""}${P.online?"":'<button class="btn" data-a="setup">Choose opponent</button>'}</div>`;
   card.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;endAction(b.dataset.a);});
   $("#bwrap").appendChild(card);
+  if(autoLoop()){const oc=P.rec&&P.rec.outcome;AUTO.n++;if(oc==="win")AUTO.w++;else if(oc==="loss")AUTO.l++;else AUTO.d++;
+    toast("Auto replay · game "+AUTO.n+" · "+AUTO.w+" won, "+AUTO.l+" lost, "+AUTO.d+" drawn · "+myElo()+" Elo",2600);loopNext(1100);}
 }
 function endAction(a){
   if(a==="lobby"){hideResult();netAbandon();P.mode="setup";P.game.reset();PB.setFlip(false);syncBoard(PB,P.game,false);go("online");return;}
@@ -4848,7 +4916,7 @@ function fRender(){
 const NET={room:null,state:"off",peers:[],pub:{inv:null,acc:null,dec:null,g:null,rm:null},color:"random",q:"",told:{},gone:0};
 const netMe=()=>NET.peers.find(p=>p.sameTab);
 const netElo=p=>{const e=p&&p.presence?+p.presence.elo:0;return e>=100&&e<=4000?Math.round(e):800;};
-const netName=p=>{const n=p&&p.presence&&typeof p.presence.name==="string"?p.presence.name.slice(0,18).trim():"";return n||"Player";};
+const netName=p=>{const n=p&&p.presence&&typeof p.presence.name==="string"?MOD.name(p.presence.name.slice(0,18).trim()):"";return n||"Player";};
 
 // ---------- admin moderation: kick a player out of a game, ban a device from online play ----------
 const DID=(()=>{let d=store.get("did",null);if(typeof d!=="string"||d.length<10){d="";const a=new Uint8Array(14);crypto.getRandomValues(a);for(const v of a)d+=(v%36).toString(36);store.set("did",d);}return d;})();
@@ -4881,6 +4949,80 @@ function modAct(act,p,did){
   }else if(act==="unban"&&did){
     BAN.list=BAN.list.filter(b=>b.d!==did);store.set("bans",BAN.list);BAN.ub.push(did);if(BAN.ub.length>30)BAN.ub.shift();netPush();netRender();toast("Ban lifted.");
   }
+}
+// admin: give (or take away) any amount of Elo, to yourself or to anyone online
+const GIFT={out:null,seen:store.get("gifts",[]),timer:0};
+function eloDlg(name){
+  return new Promise(res=>{
+    const m=document.createElement("div");m.className="modal";
+    m.innerHTML=`<form class="card" role="dialog" aria-modal="true"><h3>Give Elo to ${esc(name)}</h3><p>Type how much Elo to add. Use a minus sign to take Elo away, for example -150.</p><input id="eloAmt" class="txt" type="number" step="1" min="-5000" max="5000" placeholder="Amount, for example 200" aria-label="Elo amount"><div class="muted" id="eloErr" style="min-height:1.5em;margin:6px 0 10px;color:var(--danger);font-size:13.5px"></div><div class="row"><button type="button" class="btn" data-a="0">Cancel</button><button type="submit" class="btn primary">Give Elo</button></div></form>`;
+    const close=v=>{m.remove();document.removeEventListener("keydown",key);res(v);};
+    const key=e=>{if(e.key==="Escape")close(null);};
+    m.addEventListener("click",e=>{if(e.target===m||e.target.closest('[data-a="0"]'))close(null);});
+    m.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const v=Math.round(+m.querySelector("#eloAmt").value);
+      if(!v||!isFinite(v)||Math.abs(v)>5000){m.querySelector("#eloErr").textContent="Enter a whole number between -5000 and 5000, not zero.";return;}close(v);});
+    document.addEventListener("keydown",key);document.body.appendChild(m);m.querySelector("#eloAmt").focus();
+  });
+}
+function eloApply(amt,from){
+  const before=myElo();RT.r=Math.max(1,Math.min(4000,RT.r+amt));const now=myElo();RT.peak=Math.max(RT.peak,now);RT.hist.push(now);if(RT.hist.length>200)RT.hist.shift();
+  seasonRoll();RT.season.peak=Math.max(RT.season.peak,now);
+  const openBefore=SKINS.filter(sk=>rankOf(Math.max(before,RT.peak-0))>=sk[4]).length,a=rankOf(before),b=rankOf(now);
+  if(a!==b){RT.ranks.unshift({t:Date.now(),a,b,e:now});if(RT.ranks.length>40)RT.ranks.length=40;}
+  store.set("rating",RT);applySettings();netPush();
+  toast((from?"An admin "+(amt>0?"gave you ":"took ")+Math.abs(now-before)+" Elo"+(amt>0?"":" from you"):"Elo "+(amt>0?"added":"removed")+": "+signed(now-before))+" · you are now "+now+" ("+RANKS[b][0]+")",6000);
+  if(a!==b)rankFxSoon(a,b,null);
+  if($("#v-ranks").classList.contains("on"))renderRanks();if($("#v-home").classList.contains("on"))renderHome();if($("#v-online").classList.contains("on")&&NET.state==="on")netRender();
+}
+async function eloGive(p){
+  if(!S.admin)return;const self=!p,amt=await eloDlg(self?"yourself":netName(p));if(amt==null||!S.admin)return;
+  if(self){eloApply(amt,false);return;}
+  if(!NET.peers.some(x=>x.peer===p.peer)){toast("That player has left.");return;}
+  GIFT.out={p:p.peer,a:amt,t:Date.now()};netPush();toast((amt>0?"Gave ":"Took ")+Math.abs(amt)+" Elo "+(amt>0?"to ":"from ")+netName(p)+".");
+  clearTimeout(GIFT.timer);GIFT.timer=setTimeout(()=>{GIFT.out=null;netPush();},25000);
+}
+function giftCheck(){
+  const me=netMe();if(!me)return;
+  for(const p of BAN.all){
+    if(p.sameTab)continue;const g=p.presence&&p.presence.x&&p.presence.x.gift;if(!g||g.p!==me.peer||typeof g.t!=="number"||typeof g.a!=="number")continue;
+    const k=p.peer+":"+g.t;if(GIFT.seen.indexOf(k)>=0)continue;GIFT.seen.push(k);if(GIFT.seen.length>60)GIFT.seen.shift();store.set("gifts",GIFT.seen);
+    const amt=Math.max(-5000,Math.min(5000,Math.round(g.a)));if(amt)eloApply(amt,true);
+  }
+}
+// admin announcements: whatever the admin types appears on every player's screen
+const ANN={out:null,seen:{},timer:0,hide:0};
+function annDlg(){
+  return new Promise(res=>{
+    const m=document.createElement("div");m.className="modal";
+    m.innerHTML=`<form class="card" role="dialog" aria-modal="true"><h3>Announcement</h3><p>This appears on the screen of everyone who is online right now.</p><textarea id="annTxt" class="txt" rows="3" maxlength="200" placeholder="Type your announcement" aria-label="Announcement" style="width:100%;resize:vertical;min-height:84px;font:inherit;padding:12px"></textarea><div class="muted" id="annErr" style="min-height:1.5em;margin:6px 0 10px;color:var(--danger);font-size:13.5px"></div><div class="row"><button type="button" class="btn" data-a="0">Cancel</button><button type="submit" class="btn primary">Send to everyone</button></div></form>`;
+    const close=v=>{m.remove();document.removeEventListener("keydown",key);res(v);};
+    const key=e=>{if(e.key==="Escape")close(null);};
+    m.addEventListener("click",e=>{if(e.target===m||e.target.closest('[data-a="0"]'))close(null);});
+    m.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const v=m.querySelector("#annTxt").value.replace(/\s+/g," ").trim().slice(0,200);if(!v){m.querySelector("#annErr").textContent="Type something first.";return;}close(v);});
+    m.querySelector("#annTxt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();m.querySelector("form").requestSubmit();}});
+    document.addEventListener("keydown",key);document.body.appendChild(m);m.querySelector("#annTxt").focus();
+  });
+}
+function annShow(text,from){
+  let el=$("#annBar");if(!el){el=document.createElement("div");el.id="annBar";el.setAttribute("role","alert");document.body.appendChild(el);el.addEventListener("click",()=>{el.classList.add("out");setTimeout(()=>el.remove(),350);});}
+  el.classList.remove("out");el.innerHTML=`<i>${I('<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>')}</i><div><small>Announcement${from?" from "+esc(from):""}</small><p>${esc(text)}</p></div><button type="button" aria-label="Dismiss">\u00d7</button>`;
+  el.style.animation="none";void el.offsetWidth;el.style.animation="";
+  Snd.play("check");clearTimeout(ANN.hide);ANN.hide=setTimeout(()=>{if(el.isConnected){el.classList.add("out");setTimeout(()=>el.remove(),350);}},Math.max(9000,Math.min(20000,5000+text.length*70)));
+}
+async function annSend(){
+  if(!S.admin)return;if(!netMe()||!NET.room){toast("Connect to the online lobby first. Announcements go to players who are online.");return;}
+  const text=await annDlg();if(!text||!S.admin)return;
+  ANN.out={t:Date.now(),x:text};netPush();annShow(text,"you");
+  const n=NET.peers.filter(p=>!p.sameTab).length;toast("Announcement sent to "+n+(n===1?" player.":" players."));
+  clearTimeout(ANN.timer);ANN.timer=setTimeout(()=>{ANN.out=null;netPush();},25000);
+}
+function annCheck(){
+  for(const p of BAN.all){
+    if(p.sameTab)continue;const a=p.presence&&p.presence.x&&p.presence.x.ann;if(!a||typeof a.t!=="number"||typeof a.x!=="string")continue;
+    const k=p.peer+":"+a.t;if(ANN.seen[k])continue;ANN.seen[k]=1;if(!ANN.ready)continue;
+    annShow(a.x.replace(/\s+/g," ").slice(0,200),netName(p));
+  }
+  ANN.ready=true;
 }
 function banRender(){
   const c=$("#netBanCard");if(!c)return;c.hidden=!S.admin;if(!S.admin)return;
@@ -5041,6 +5183,25 @@ function tnRender(){
   h+=`<div style="margin-top:12px"><button class="btn" data-tn="leave">${f.own?(t.st==="done"?"Close tournament":"Cancel tournament"):"Leave tournament"}</button></div>`;
   el.innerHTML=h;
 }
+// ---------- chat moderation: swear words, slurs and Hindi gaalis are starred out; rude names are replaced ----------
+// The word lists are stored scrambled so the page source is not a list of slurs.
+const MOD=(()=>{
+  const un=t=>t.replace(/[a-z]/g,ch=>String.fromCharCode((ch.charCodeAt(0)-97+13)%26+97)),c1=t=>t.replace(/(.)\1+/g,"$1"),c3=t=>t.replace(/(.)\1{2,}/g,"$1$1");
+  const SUB="shpx cuhpx ovgpu ovngpu onfgneq nffubyr nefrubyr qvpxurnq chffl fyhg juber jnaxre cbea snttbg ergneq zbyrfg crqbcuvy cnrqbcuvy pubq puhgvl puhgvn pubbgvl oubfq oubfnq tnaqh enaqjn unenzv unenzxube unenzmnq xnzvan xnzvar xnzvav xhgvln wunag ounqj ounqi uvwen uvwqn znnxvpuhg grevznnxv grerznnxv znqnepu znqrepu ourapu orurapu onurapu xvyylbhefrys".split(" ").map(un).map(c1),EX=new Set("nff nffrf nefr qvpx qvpxf pbpx pbpxf phag phagf encr encrq encvat encvfg encvfgf frk frkl obbo obbof cravf intvan gvgf gvggvrf ahqr ahqrf snt sntf qlxr pbba pbbaf fcvp xvxr tbbx puvax puvaxf cnxv cnxvf arteb genaal jrgonpx crqb xlf sx spx shx shd shp zs zbsb avttre avttref avttn avttnf avtn avtne avtnn zp op zxp oxy oxp gzxp ofqx ofqxr puhg pubbg yhaq tnaq tnnaq enaqv ehaqv ybqn ynhqn ynjqn yniqn ynhqr ynjqr yniqr ybqh ybqr xhggn xhggr xhggv fnnyn fnnyr fhne punxxn ennaq qnyyn wunng wungh wunngh puvany puuvany gnggr".split(" ").map(un));
+  const leet=t=>String(t).toLowerCase().replace(/[@4]/g,"a").replace(/3/g,"e").replace(/[1!|]/g,"i").replace(/0/g,"o").replace(/[$5]/g,"s").replace(/7/g,"t");
+  const badTok=t=>{const l=leet(t).replace(/[^a-z]/g,"");if(!l)return false;const a=c3(l),b=c1(l);
+    if(EX.has(l)||EX.has(a)||(a.length>3&&a.endsWith("s")&&EX.has(a.slice(0,-1))))return true;return SUB.some(w=>b.indexOf(w)>=0);};
+  const clean=text=>{text=String(text==null?"":text);let hit=false;
+    const out=text.replace(/[^\s]+/g,t=>{if(badTok(t)){hit=true;return "*".repeat(Math.max(3,Math.min(t.length,12)));}return t;});
+    // letters spaced out to dodge the filter: "f u c k"
+    let out2=out.replace(/(?:^|(?<=\s))(?:[A-Za-z0-9@$!](?:\s+|$)){3,}/g,run=>{const j=run.replace(/\s+/g,"");if(badTok(j)||SUB.some(w=>c1(leet(j)).indexOf(w)>=0)){hit=true;return "*** ";}return run;});
+    if(!hit){const j=c1(leet(text).replace(/[^a-z]/g,""));if(SUB.some(w=>w.length>=5&&j.indexOf(w)>=0))return{text:"",hit:true,all:true};}
+    return{text:out2.trim(),hit,all:false};};
+  const STRONG="avttre avttn tnnaq ynhqn yniqn ynjqn".split(" ").map(un);
+  const name=n=>{n=String(n||"");if(!n)return n;const l=leet(n).replace(/[^a-z]/g,""),a=c3(l),b=c1(l);
+    const bad=n.split(/[^A-Za-z0-9@$!]+/).some(t=>t.length>2&&badTok(t))||SUB.some(w=>b.indexOf(w)>=0)||STRONG.some(w=>a.indexOf(w)>=0);return bad?"":n;};
+  return{clean,name};
+})();
 // ---------- chat: each player publishes their last few messages; everyone merges what they see ----------
 const CHAT={watch:[],mine:[],lobby:[],game:[],seen:{},gid:null,last:0,ready:false,clr:null,clrSeen:{},arm:0};
 // admin: wipe every chat (lobby and games) for everyone who is online. Each player's copy of the site drops what it holds when it sees the signal.
@@ -5053,6 +5214,7 @@ function chatClear(btn){
 }
 function chatSend(text,game){
   text=String(text||"").replace(/\s+/g," ").trim().slice(0,160);if(!text||S.chat===false)return false;
+  {const mc=MOD.clean(text);if(mc.all){toast("That message was not sent. Please keep the chat friendly.",4200);return true;}if(mc.hit){text=mc.text;toast("Some words were starred out. Please keep the chat friendly.",3800);}}
   if(BAN.me)return false;
   const me=netMe();if(!me||!NET.room){toast("Chat works once you are connected to the online lobby.");return false;}
   const now=Date.now();if(now-CHAT.last<500)return false;CHAT.last=now;
@@ -5075,14 +5237,43 @@ function chatTake(){
       if(m.to&&(m.to!==me.peer||!P.online||m.g!==P.online.gid||p.peer!==P.online.peer))continue;
       if(m.sp&&m.sp!==WATCH.gid)continue;
       const k=p.peer+m.t;if(CHAT.seen[k])continue;CHAT.seen[k]=1;if(now-m.t>30*60000)continue;
-      const row={t:m.t,x:m.x.replace(/\s+/g," ").slice(0,160),n:netName(p),e:netElo(p),p:p.peer};got=true;
+      const mcx=MOD.clean(m.x.replace(/\s+/g," ").slice(0,160));if(mcx.all)continue;
+      const row={t:m.t,x:mcx.text,n:netName(p),e:netElo(p),p:p.peer};got=true;
       if(m.sp){CHAT.watch.push(row);continue;}
-      if(m.to){CHAT.game.push(row);if(mutedRow(row))continue;if(S.chat!==false&&(document.body.classList.contains("full")||!$("#v-play").classList.contains("on")||innerWidth<981))toast(row.n+": "+row.x,4500);if(S.chat!==false)Snd.play("ui");}
-      else CHAT.lobby.push(row);
+      if(m.to){CHAT.game.push(row);if(mutedRow(row))continue;if(S.chat!==false){sayBubble(row);if(CHAT.ready)dockNew("game",row);}}
+      else{CHAT.lobby.push(row);if(CHAT.ready&&now-m.t<120000)dockNew("lobby",row);}
     }
   }
   CHAT.ready=true;
   if(got){CHAT.watch.sort((a,b)=>a.t-b.t);CHAT.lobby.sort((a,b)=>a.t-b.t);CHAT.game.sort((a,b)=>a.t-b.t);if(CHAT.lobby.length>80)CHAT.lobby.splice(0,CHAT.lobby.length-80);if(CHAT.game.length>120)CHAT.game.splice(0,CHAT.game.length-120);chatRender();}
+}
+// the opponent's message as a speech bubble over the board
+function sayBubble(row){
+  const host=$("#bwrap");if(!host||!$("#v-play").classList.contains("on"))return;
+  $$(".say-b",host).forEach(x=>x.remove());const el=document.createElement("div");el.className="say-b";el.innerHTML=`<b>${esc(row.n)}</b>${esc(row.x)}`;host.appendChild(el);setTimeout(()=>el.remove(),5600);
+}
+// the chat dock: a button on every page with an unread count, a preview of each new message, and a pop-up panel
+const DOCK={open:false,tab:"lobby",un:{lobby:0,game:0},pt:0};
+const lobSeen=()=>(DOCK.open&&DOCK.tab==="lobby")||$("#v-online").classList.contains("on")&&!!$("#lobChat")&&!document.hidden;
+const gameSeen=()=>(DOCK.open&&DOCK.tab==="game")||($("#v-play").classList.contains("on")&&!document.body.classList.contains("full")&&innerWidth>=981&&!document.hidden);
+function dockNew(kind,row){
+  if(S.chat===false||mutedRow(row))return;
+  if(kind==="lobby"?lobSeen():gameSeen())return;
+  DOCK.un[kind]++;Snd.play("ui");
+  const pv=$("#dockPrev");if(pv){pv.dataset.tab=kind;pv.innerHTML=`<small>${kind==="game"?"Your opponent":"Lobby chat"}</small><b>${esc(row.n)}</b><span>${esc(row.x)}</span>`;pv.hidden=false;pv.classList.remove("in");void pv.offsetWidth;pv.classList.add("in");clearTimeout(DOCK.pt);DOCK.pt=setTimeout(()=>{pv.hidden=true;},6500);}
+  dockUi();
+}
+function dockOpen(tab){DOCK.open=true;if(tab)DOCK.tab=tab;if(DOCK.tab==="game"&&!P.online)DOCK.tab="lobby";DOCK.un[DOCK.tab]=0;const pv=$("#dockPrev");if(pv)pv.hidden=true;dockUi();chatRender(true);setTimeout(()=>{const i=$("#dockIn");if(i&&innerWidth>760)i.focus();},60);}
+function dockUi(){
+  const d=$("#chatDock");if(!d)return;const on=S.chat!==false&&NET.state==="on"&&!BAN.me&&!!netMe();
+  d.hidden=!on;if(!on){DOCK.open=false;return;}
+  if(DOCK.tab==="game"&&!P.online)DOCK.tab="lobby";
+  if(lobSeen())DOCK.un.lobby=0;if(gameSeen())DOCK.un.game=0;
+  const n=DOCK.un.lobby+DOCK.un.game,bd=$("#dockBadge");bd.hidden=!n;bd.textContent=n>99?"99+":n;$("#dockBtn").classList.toggle("has",n>0);
+  $("#dockPanel").hidden=!DOCK.open;$("#dockBtn").setAttribute("aria-expanded",DOCK.open);
+  const others=NET.peers.filter(p=>!p.sameTab).length;
+  $("#dockTabs").innerHTML=`<button type="button" data-dt="lobby" aria-pressed="${DOCK.tab==="lobby"}">Lobby <em class="num">${others+1} online</em>${DOCK.un.lobby?`<i>${DOCK.un.lobby}</i>`:""}</button>`+(P.online?`<button type="button" data-dt="game" aria-pressed="${DOCK.tab==="game"}">${esc(P.online.name)}${DOCK.un.game?`<i>${DOCK.un.game}</i>`:""}</button>`:"");
+  $("#dockIn").placeholder=DOCK.tab==="game"&&P.online?"Message "+P.online.name:"Say something to everyone";
 }
 function chatRender(mine){
   const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
@@ -5091,12 +5282,13 @@ function chatRender(mine){
   $$(".chat-clr").forEach(b=>{b.hidden=!S.admin;});
   const g=$("#gChat");if(g){const on=!!P.online&&P.mode==="game"&&S.chat!==false;g.hidden=!on;if(on){$("#gcIn").placeholder="Message "+P.online.name;const op=NET.peers.find(x=>x.peer===P.online.peer),mb=$("#gcMute");mb.hidden=!op;if(op)mb.textContent=mutedPeer(op)?"Unmute "+P.online.name:"Mute "+P.online.name;fill($("#gChatList"),CHAT.game,"Say hello to "+esc(P.online.name)+". Only the two of you see this chat.");}}
   if($("#wChat")&&WATCH.gid)fill($("#wChat"),CHAT.watch,"Spectator chat. The players cannot see it.");
+  if($("#dockList")){dockUi();if(DOCK.open)fill($("#dockList"),DOCK.tab==="game"?CHAT.game:CHAT.lobby,DOCK.tab==="game"&&P.online?"Say hello to "+esc(P.online.name)+". Only the two of you see this chat.":"No messages yet. Say hello to everyone in the lobby.");}
   const lc=$("#lobChatCard");if(lc){lc.hidden=S.chat===false;fill($("#lobChat"),CHAT.lobby,"No messages yet. Say hello to everyone in the lobby.");}
 }
 function netPush(){
   if(!NET.room)return;
-  if(BAN.me){NET.room.presence({name:(S.name||"Guest").slice(0,18),elo:myElo(),inv:null,acc:null,dec:null,g:NET.pub.g&&NET.pub.g.res?NET.pub.g:null,rm:null,ch:null,clr:null,x:{d:DID,bn:1}}).catch(()=>{});return;}
-  const b=NET.pub;NET.room.presence({name:(S.name||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine,clr:CHAT.clr,x:{d:DID,w:WATCH.gid||null,tn:TN.mine,tj:TN.join,tr:TN.rep,ban:S.admin&&BAN.list.length?BAN.list.map(q=>q.d):null,ub:S.admin&&BAN.ub.length?BAN.ub:null,kick:S.admin?BAN.kick:null}}).catch(()=>{});
+  if(BAN.me){NET.room.presence({name:(MOD.name(S.name||"")||"Guest").slice(0,18),elo:myElo(),inv:null,acc:null,dec:null,g:NET.pub.g&&NET.pub.g.res?NET.pub.g:null,rm:null,ch:null,clr:null,x:{d:DID,bn:1}}).catch(()=>{});return;}
+  const b=NET.pub;NET.room.presence({name:(MOD.name(S.name||"")||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine,clr:CHAT.clr,x:{d:DID,w:WATCH.gid||null,tn:TN.mine,tj:TN.join,tr:TN.rep,ban:S.admin&&BAN.list.length?BAN.list.map(q=>q.d):null,ub:S.admin&&BAN.ub.length?BAN.ub:null,kick:S.admin?BAN.kick:null,gift:S.admin?GIFT.out:null,ann:S.admin?ANN.out:null}}).catch(()=>{});
 }
 // When the site runs on its own server (not inside Claude) the lobby comes from that server: one event stream in, small presence posts out.
 const LOBBY="https://tempo-chess-8m6g.onrender.com/";
@@ -5238,7 +5430,7 @@ function chalBar(){
   el.innerHTML=`<div class="ava" style="background:#f0a04b;color:#3a2206">${esc(netName(from).charAt(0).toUpperCase())}</div><div class="cb-t"><b>${esc(netName(from))} ${rankBadge(rankOf(netElo(from)),18)} <span class="elo num">${netElo(from)}</span> ${from.presence.inv.re?"wants a rematch":"challenges you"}</b><small>${from.presence.inv.re?"Rematch · ":""}You would play ${from.presence.inv.c?"White":"Black"} · ${ntcName(from.presence.inv.tc)}</small></div><button class="btn primary" data-net="accept" data-peer="${esc(from.peer)}">Accept</button><button class="btn" data-net="decline" data-peer="${esc(from.peer)}">Decline</button>`;
 }
 function netSync(){
-  try{modCheck();}catch(e){}
+  try{modCheck();giftCheck();annCheck();}catch(e){}
   if(BAN.me){if($("#v-online").classList.contains("on"))netRender();const cb=$("#chalBar");if(cb)cb.remove();return;}
   setTimeout(chalBar,0);setTimeout(chatTake,0);
   const me=netMe();
@@ -5287,6 +5479,7 @@ function netSync(){
   netWatch();
   try{tnHost();tnClient();}catch(e){}
   if(WATCH.gid)watchSync();
+  setTimeout(dockUi,0);
   const inc=me?NET.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.inv&&!p.presence.inv.tn&&p.presence.inv.to===me.peer&&!NET.pub.g).length:0;
   const bd=$("#netBadge");if(bd){bd.hidden=!inc;bd.textContent=inc||"";}
   if($("#v-online").classList.contains("on"))netRender();
@@ -5305,6 +5498,9 @@ async function netAct(act,peer){
   if(act==="back"){go("play");return;}
   if(BAN.me)return;
   if(act==="kick"||act==="ban"){modAct(act,NET.peers.find(x=>x.peer===peer));return;}
+  if(act==="elo"){const gp=NET.peers.find(x=>x.peer===peer);if(gp)eloGive(gp);return;}
+  if(act==="eloself"){eloGive(null);return;}
+  if(act==="announce"){annSend();return;}
   if(act==="retry"){if(NET.state==="none")netInit();return;}
   if(!me||!NET.room)return;
   if(act==="cancel"){b.inv=null;netPush();netRender();return;}
@@ -5345,7 +5541,7 @@ function netList(){
     else if(mine){st="Challenge sent. Waiting for an answer.";btn=`<button class="btn" data-net="cancel" data-peer="${esc(p.peer)}">Cancel</button>`;}
     else if(inGame){st="In a game";btn="";}
     else if(P.online&&!P.over){btn="";}
-    return `<div class="grow" style="cursor:default"><div class="ava" style="background:#f0a04b;color:#3a2206">${esc(n.charAt(0).toUpperCase())}</div><div class="g1"><b>${esc(n)} ${rankBadge(rankOf(netElo(p)),18)} <span class="elo num">${netElo(p)}</span>${p.isMe?' <span class="muted">(your other tab)</span>':""}</b><small>${st}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn}<button class="btn ghost-mute" data-net="mute" data-peer="${esc(p.peer)}" title="${mutedPeer(p)?"Show this player's chat again":"Hide this player's chat for you"}">${mutedPeer(p)?"Unmute":"Mute"}</button>${S.admin?`${pr.g&&!pr.g.res?`<button class="btn mod" data-net="kick" data-peer="${esc(p.peer)}" title="End this player's game. Their opponent wins.">Kick from game</button>`:""}<button class="btn mod" data-net="ban" data-peer="${esc(p.peer)}" title="Ban this player's device from online play">Ban</button>`:""}</div></div>`;
+    return `<div class="grow" style="cursor:default"><div class="ava" style="background:#f0a04b;color:#3a2206">${esc(n.charAt(0).toUpperCase())}</div><div class="g1"><b>${esc(n)} ${rankBadge(rankOf(netElo(p)),18)} <span class="elo num">${netElo(p)}</span>${p.isMe?' <span class="muted">(your other tab)</span>':""}</b><small>${st}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn}<button class="btn ghost-mute" data-net="mute" data-peer="${esc(p.peer)}" title="${mutedPeer(p)?"Show this player's chat again":"Hide this player's chat for you"}">${mutedPeer(p)?"Unmute":"Mute"}</button>${S.admin?`${pr.g&&!pr.g.res?`<button class="btn mod" data-net="kick" data-peer="${esc(p.peer)}" title="End this player's game. Their opponent wins.">Kick from game</button>`:""}<button class="btn mod" data-net="ban" data-peer="${esc(p.peer)}" title="Ban this player's device from online play">Ban</button><button class="btn mod gold" data-net="elo" data-peer="${esc(p.peer)}" title="Give or take Elo">Give Elo</button>`:""}</div></div>`;
   }).join("")+"</div>";
 }
 function netRender(){
@@ -5357,14 +5553,14 @@ function netRender(){
   if(!$("#netSearch")){
     el.innerHTML=`<div class="card lobby-me"><div class="field"><label for="netName">Your name in the lobby</label><input id="netName" class="txt" maxlength="18" placeholder="Type your name" autocomplete="off" spellcheck="false"></div><div class="field"><span>You play</span><div class="seg" id="netColor"></div></div><div class="field"><span>Clock for games you start</span><div class="seg wrap" id="netTc"></div></div><div id="netMeLine"></div></div>
 <div class="card lobby-card"><div class="lobby-h"><b><i class="livedot"></i>Players online</b><span class="muted num" id="netCount"></span></div><div class="field" id="netSearchBox" hidden><input id="netSearch" class="txt" style="font-weight:400" placeholder="Search by name" autocomplete="off" aria-label="Search players by name"></div><div id="netList"></div></div>
-<div class="card lobby-card" id="netBanCard" hidden><div class="lobby-h"><b>Banned players</b><span class="muted">Admin only</span></div><div id="netBans"></div></div>
+<div class="card lobby-card chat-hero" id="lobChatCard"><div class="lobby-h"><b><i class="livedot"></i>Lobby chat</b><span class="muted">Talk to everyone who is online</span><button type="button" class="chat-clr" hidden>Delete all chats for everyone</button></div><div class="gc-list lob" id="lobChat" aria-live="polite"></div><form class="gc-form" id="lobForm"><input id="lobIn" class="txt" maxlength="160" placeholder="Type a message and press Enter" autocomplete="off" aria-label="Lobby message"><button class="btn primary" type="submit">Send</button></form></div>
+<div class="card lobby-card" id="netBanCard" hidden><div class="lobby-h"><b>Admin tools</b><span class="muted">Admin only</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn mod gold" data-net="announce">Make an announcement</button><button class="btn mod gold" data-net="eloself">Give myself Elo</button></div><div class="lobby-h" style="margin-top:6px"><b>Banned players</b></div><div id="netBans"></div></div>
 <div class="card lobby-card" id="netLiveCard" hidden><div class="lobby-h"><b><i class="livedot"></i>Live games</b><span class="muted">Watch a game in progress</span></div><div id="netLive"></div></div>
 <div class="card lobby-card"><div class="lobby-h"><b>Tournaments</b><span class="muted">Knockout · winner takes the trophy</span></div><div id="netTour"></div></div>
-<div class="card lobby-card" id="lobChatCard"><div class="lobby-h"><b>Lobby chat</b><span class="muted">Everyone online can read this</span><button type="button" class="chat-clr" hidden>Delete all chats for everyone</button></div><div class="gc-list lob" id="lobChat" aria-live="polite"></div><form class="gc-form" id="lobForm"><input id="lobIn" class="txt" maxlength="160" placeholder="Say something to everyone" autocomplete="off" aria-label="Lobby message"><button class="btn primary" type="submit">Send</button></form></div>
 <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:14px"><div class="roomhead"><b>Rooms</b><span class="muted">Create a room and share its code, or join a friend’s room.</span></div><div class="roomrow"><input id="netCode" class="txt" maxlength="6" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button class="btn primary" data-net="joinroom">Join</button></div><div class="roomrow two"><button class="btn" data-net="mkroom">Create open room</button><button class="btn" data-net="mkpriv">Create private room</button></div><div id="netRoom"></div></div>`;
     $("#lobForm").onsubmit=e=>{e.preventDefault();const i=$("#lobIn");if(chatSend(i.value,false))i.value="";};chatRender(true);
     const ni=$("#netName");ni.value=S.name&&S.name!=="Guest"?S.name:"";
-    ni.oninput=()=>{S.name=ni.value.slice(0,18).trim()||"Guest";applySettings();clearTimeout(ni.t);ni.t=setTimeout(netPush,350);};
+    ni.oninput=()=>{const raw=ni.value.slice(0,18).trim(),ok=MOD.name(raw);if(raw&&!ok)toast("That name is not allowed. Please pick another.",3600);S.name=ok||"Guest";applySettings();clearTimeout(ni.t);ni.t=setTimeout(netPush,350);};
     $("#netSearch").value=NET.q;
   }
   const n=NET.peers.filter(p=>!p.sameTab).length;
@@ -5556,7 +5752,7 @@ function buildShell(){
             <div class="bubble"><div class="ava" id="sayAva"></div><div class="say" id="say" aria-live="polite"></div></div>
             <div><div class="status" id="status"><i class="led"></i><span id="statusText"></span></div><div class="muted" id="openName" style="font-size:13px;margin:4px 0 0 20px" hidden></div></div>
             <div class="moves" id="moves"></div>
-            <div class="gchat" id="gChat" hidden><button type="button" class="chat-clr" hidden>Delete all chats for everyone</button><div class="gc-list" id="gChatList" aria-live="polite"></div><div class="gc-react" id="gcReact">${[0,1,2,3,4,5].map(i=>`<button type="button" data-rx="${i}" aria-label="Send a reaction">${["\uD83D\uDC4D","\uD83D\uDC4F","\uD83D\uDE2E","\uD83D\uDE02","\uD83D\uDE22","\uD83D\uDD25"][i]}</button>`).join("")}<button type="button" class="gc-mute" id="gcMute" hidden></button></div><div class="gc-quick" id="gcQuick"><button type="button">Good luck!</button><button type="button">Nice move</button><button type="button">Good game</button><button type="button">Thanks</button></div><form class="gc-form" id="gcForm"><input id="gcIn" class="txt" maxlength="160" autocomplete="off" aria-label="Message your opponent"><button class="btn primary" type="submit">Send</button></form></div>
+            <div class="gchat" id="gChat" hidden><div class="gc-head"><b><i class="livedot"></i>Chat with your opponent</b></div><button type="button" class="chat-clr" hidden>Delete all chats for everyone</button><div class="gc-list" id="gChatList" aria-live="polite"></div><div class="gc-react" id="gcReact">${[0,1,2,3,4,5].map(i=>`<button type="button" data-rx="${i}" aria-label="Send a reaction">${["\uD83D\uDC4D","\uD83D\uDC4F","\uD83D\uDE2E","\uD83D\uDE02","\uD83D\uDE22","\uD83D\uDD25"][i]}</button>`).join("")}<button type="button" class="gc-mute" id="gcMute" hidden></button></div><div class="gc-quick" id="gcQuick"><button type="button">Good luck!</button><button type="button">Nice move</button><button type="button">Good game</button><button type="button">Thanks</button></div><form class="gc-form" id="gcForm"><input id="gcIn" class="txt" maxlength="160" autocomplete="off" aria-label="Message your opponent"><button class="btn primary" type="submit">Send</button></form></div>
             <div><div class="mvnav" id="mvNav" hidden><button class="btn" data-v="first" title="Go to the start" aria-label="Go to the start">⏮</button><button class="btn" data-v="prev" title="One move back (left arrow)">◀ Back</button><span class="num" id="mvPos"></span><button class="btn" data-v="next" title="One move forward (right arrow)">Next ▶</button><button class="btn" data-v="last" title="Return to the latest move" aria-label="Return to the latest move">⏭</button></div><div class="mvnote" id="mvNote" hidden>You are only looking. Nothing changes in the game.</div></div>
             <div><div class="controls" id="liveRow"><button class="btn" id="undoBtn">${IC.undo}Undo</button><button class="btn" id="restartBtn">${IC.restart}Restart</button><button class="btn danger" id="resignBtn">${IC.flag}Resign</button></div>
               <div class="controls" id="netRow" hidden style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button class="btn" data-ox="d">Offer draw</button><button class="btn" data-ox="t">Ask takeback</button></div>
@@ -5655,6 +5851,14 @@ function wire(){
     else lnLoad(+v,0);});
   $("#aBook").addEventListener("click",e=>{const b=e.target.closest("[data-bk]");if(b&&AB)AB.ctl.move(b.dataset.bk,false);});
   $("#wForm").onsubmit=e=>{e.preventDefault();const i=$("#wIn");if(chatSend(i.value,"sp"))i.value="";};
+  {const d=document.createElement("div");d.id="chatDock";d.hidden=true;
+    d.innerHTML=`<div id="dockPrev" hidden role="status"></div><div id="dockPanel" hidden role="dialog" aria-label="Chat"><div class="dk-h"><div id="dockTabs"></div><button type="button" id="dockX" aria-label="Close chat">\u00d7</button></div><div class="gc-list" id="dockList" aria-live="polite"></div><form class="gc-form" id="dockForm"><input id="dockIn" class="txt" maxlength="160" autocomplete="off" aria-label="Chat message"><button class="btn primary" type="submit">Send</button></form></div><button type="button" id="dockBtn" aria-expanded="false">${I('<path d="M4 5h16v11H9l-5 4z"/>')}<span>Chat</span><i id="dockBadge" hidden></i></button>`;
+    document.body.appendChild(d);
+    $("#dockBtn").onclick=()=>{if(DOCK.open){DOCK.open=false;dockUi();}else dockOpen(DOCK.un.game&&P.online?"game":DOCK.un.lobby?"lobby":P.online&&P.mode==="game"&&!P.over?"game":"lobby");};
+    $("#dockX").onclick=()=>{DOCK.open=false;dockUi();};
+    $("#dockPrev").onclick=()=>dockOpen($("#dockPrev").dataset.tab);
+    $("#dockTabs").addEventListener("click",e=>{const b=e.target.closest("[data-dt]");if(b)dockOpen(b.dataset.dt);});
+    $("#dockForm").onsubmit=e=>{e.preventDefault();const i=$("#dockIn");if(chatSend(i.value,DOCK.tab==="game"))i.value="";};}
   $("#gcForm").onsubmit=e=>{e.preventDefault();const i=$("#gcIn");if(chatSend(i.value,true))i.value="";};
   $("#gcQuick").addEventListener("click",e=>{const b=e.target.closest("button");if(b)chatSend(b.textContent,true);});
   $("#ranksBody").addEventListener("click",e=>{const b=e.target.closest("[data-skin]");if(!b||b.disabled)return;S.board=b.dataset.skin;applySettings();renderRanks();toast("Board skin applied.");});
@@ -5670,7 +5874,7 @@ function wire(){
   $("#fbExit").onclick=()=>setFull(false);$("#fbUndo").onclick=()=>undo();$("#fbResign").onclick=()=>$("#resignBtn").click();
   const fsch=()=>{const el=document.fullscreenElement||document.webkitFullscreenElement;if(el)FULL.native=true;else if(FULL.on&&FULL.native)setFull(false);};
   document.addEventListener("fullscreenchange",fsch);document.addEventListener("webkitfullscreenchange",fsch);
-  $("#adminBtn").onclick=adminToggle;$("#hintFab").onclick=e=>{e.currentTarget.blur();adminKey();};$("#lockFab").onclick=adminLock;$("#autoFab").onclick=e=>{e.currentTarget.blur();autoToggle();};
+  $("#adminBtn").onclick=adminToggle;$("#hintFab").onclick=e=>{e.currentTarget.blur();adminKey();};$("#lockFab").onclick=adminLock;$("#autoFab").onclick=e=>{e.currentTarget.blur();autoToggle();};$("#loopFab").onclick=e=>{e.currentTarget.blur();loopToggle();};$("#eloFab").onclick=e=>{e.currentTarget.blur();eloGive(null);};$("#annFab").onclick=e=>{e.currentTarget.blur();annSend();};
   $("#fSeats").onclick=e=>{const b=e.target.closest("button");if(b){S.fseats[+b.parentElement.dataset.seat]=b.dataset.v;store.set("settings",S);fRender();}};
   $("#fStart").onclick=()=>{fInit();F.mode="game";F.turn=3;F.log=[];fNext();};
   $("#fNew").onclick=async()=>{if(!F.over&&!(await confirmDlg("Start a new four-player game?","The current game will be abandoned.","New game",true)))return;F.tok++;F.mode="setup";fInit();fRender();};
@@ -5698,7 +5902,7 @@ function wire(){
   $("#moves").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)viewGo(+b.dataset.i);};
   $("#mvNav").onclick=e=>{const b=e.target.closest("button[data-v]");if(!b)return;const n=P.game.moves.length,c=P.view!=null?P.view:n,v=b.dataset.v;viewGo(v==="first"?0:v==="prev"?c-1:v==="next"?c+1:n);};
   $("#rvAcc").onclick=e=>{const cb=e.target.closest("[data-coach]");if(cb){reviewGo(+cb.dataset.coach);return;}const g=e.target.closest("#graph");if(!g)return;const r=g.getBoundingClientRect();reviewGo(Math.round((e.clientX-r.left)/r.width*R.rec.moves.length));};
-  $("#nameInput").oninput=e=>{S.name=e.target.value.slice(0,18)||"Guest";applySettings();$("#profAva").innerHTML=playerAva();};
+  $("#nameInput").oninput=e=>{const raw=e.target.value.slice(0,18),ok=MOD.name(raw);if(raw&&!ok)toast("That name is not allowed. Please pick another.",3600);S.name=ok||"Guest";applySettings();$("#profAva").innerHTML=playerAva();};
   $("#prefsBody").addEventListener("click",async e=>{
     const b=e.target.closest("[data-key] button");
     if(b&&b.dataset.lock){toast("Reach "+b.dataset.lock+" to unlock this board.");return;}
@@ -5733,7 +5937,7 @@ function wire(){
 function init(){
   buildShell();brShow();trophyShow();
   const fb=document.createElement("div");fb.id="fullBar";fb.hidden=true;fb.innerHTML=`<button class="btn" id="fbExit">Exit full screen</button><button class="btn" id="fbUndo">Undo</button><button class="btn danger" id="fbResign">Resign</button>`;document.body.appendChild(fb);
-  const fab=document.createElement("div");fab.id="fabBox";fab.hidden=true;fab.innerHTML=`<button id="autoFab" class="btn">Auto play: off</button><button id="hintFab" class="btn primary">Best move</button><button id="lockFab" class="btn" aria-label="Lock admin">${IC.lock}Lock</button>`;document.body.appendChild(fab);
+  const fab=document.createElement("div");fab.id="fabBox";fab.hidden=true;fab.innerHTML=`<button id="autoFab" class="btn">Auto play: off</button><button id="loopFab" class="btn">Auto replay: off</button><button id="eloFab" class="btn">Give myself Elo</button><button id="annFab" class="btn">Announce</button><button id="hintFab" class="btn primary">Best move</button><button id="lockFab" class="btn" aria-label="Lock admin">${IC.lock}Lock</button>`;document.body.appendChild(fab);
   HB=new Board($("#homeBoard"),{canMove:sq=>{const p=HG.c.at(sq);return p!==0&&(p&8)===HG.c.turn();},targets:sq=>targetsFor(HG,sq),options:(f,t)=>optionsFor(HG,f,t),
     move:(u,inst)=>pzMove(u,inst)});
   PB=new Board($("#board"),playCtl);
@@ -5743,7 +5947,7 @@ function init(){
   fInit();
   wire();applySettings();
   homeSync(false);syncBoard(PB,P.game,false);
-  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,QZ,TN,TROPH,trophyWin,WATCH,LN,LESSONS,BAN,CHAT,chatSend,OX,netOffer,netAnswer,reactSend,MUTE,FXR,FX3D,FXM,Snd,NET,RT,rankFx,rankAfterGame,renderRanks,applySettings};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
+  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,AUTO,GIFT,MOD,QZ,TN,TROPH,trophyWin,WATCH,LN,LESSONS,BAN,CHAT,chatSend,OX,netOffer,netAnswer,reactSend,MUTE,FXR,FX3D,FXM,Snd,NET,RT,rankFx,rankAfterGame,renderRanks,applySettings};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
   setTimeout(()=>{try{if(S.fx==="movie"&&S.anim){FXR.init();FX3D.init();}}catch(e){}},2500);
   Engine.init();if(S.admin)ASF.load();netInit();setInterval(netWatch,2000);
   setInterval(tick,100);
