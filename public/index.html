@@ -1683,6 +1683,7 @@ body.still .ava.rkring.rt4{animation:none}
 .ln-item.done i{background:#3ddc84;color:#04210f}
 .ln-item b{font:700 15px var(--display)}.ln-item small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}.ln-item em{font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .ln-q{margin:10px 0 4px;font-size:15px;line-height:1.5}
+.btn.mod{padding:8px 12px;font-size:12.5px;border-color:color-mix(in srgb,#ff5b5b 55%,var(--hair));color:#ff8080;background:color-mix(in srgb,#ff5b5b 9%,transparent)}.btn.mod:hover{background:color-mix(in srgb,#ff5b5b 22%,transparent)}
 </style>
 </head>
 <body>
@@ -2214,7 +2215,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,ntc:"none",variant:"std",size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 82 · 1 Dec";
+const BUILD="Build 83 · 2 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==1){S.admin=false;S.av=1;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -2938,7 +2939,7 @@ function applySettings(){
   boards.forEach(b=>b.refresh());
   store.set("settings",S);
   $("#themeBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9c0-1.7-1.4-3-3-3h-2.200a2 2 0 0 1-1.400-3.400A2 2 0 0 0 13 3z"/><circle cx="7.500" cy="11.500" r="1"/><circle cx="10" cy="7.500" r="1"/><circle cx="8.500" cy="15.500" r="1"/></svg><span>Theme: '+THEMES[S.theme][0]+"</span>";
-  $("#adminBtn").innerHTML=IC.lock+"<span>"+(S.admin?"Lock admin":"Admin")+"</span>";$("#fabBox").hidden=!S.admin;try{chatRender();}catch(e){}
+  $("#adminBtn").innerHTML=IC.lock+"<span>"+(S.admin?"Lock admin":"Admin")+"</span>";$("#fabBox").hidden=!S.admin;try{chatRender();if($("#v-online").classList.contains("on")&&NET.state==="on")netRender();}catch(e){}
   if($("#animBtn"))$("#animBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span>'+(S.anim?"Animations on":"Animations off")+"</span>";
   $("#soundBtn").innerHTML=(S.sound?IC.sound+"<span>Sound on</span>":IC.mute+"<span>Sound off</span>");
   netPush();
@@ -4797,6 +4798,42 @@ const netMe=()=>NET.peers.find(p=>p.sameTab);
 const netElo=p=>{const e=p&&p.presence?+p.presence.elo:0;return e>=100&&e<=4000?Math.round(e):800;};
 const netName=p=>{const n=p&&p.presence&&typeof p.presence.name==="string"?p.presence.name.slice(0,18).trim():"";return n||"Player";};
 
+// ---------- admin moderation: kick a player out of a game, ban a device from online play ----------
+const DID=(()=>{let d=store.get("did",null);if(typeof d!=="string"||d.length<10){d="";const a=new Uint8Array(14);crypto.getRandomValues(a);for(const v of a)d+=(v%36).toString(36);store.set("did",d);}return d;})();
+const BAN={list:store.get("bans",[]),ub:[],me:!!store.get("banned",false),kick:null,seen:{},all:[]};
+const peerDid=p=>(p&&p.presence&&p.presence.x&&typeof p.presence.x.d==="string")?p.presence.x.d:null;
+function netTake(peers){BAN.all=peers;NET.peers=peers.filter(p=>p.sameTab||!(p.presence&&p.presence.x&&p.presence.x.bn));}
+function modLeave(msg){
+  if(P.online&&!P.over&&P.mode==="game")finish(P.color===0?"0-1":"1-0","admin decision");
+  if(WATCH.gid)go("online");
+  if(TN.mine||TN.join){TN.mine=null;TN.join=null;TN.rep=null;}
+  NET.pub.inv=null;NET.pub.rm=null;NET.pub.acc=null;netPush();toast(msg,7000);
+}
+function modCheck(){
+  const me=netMe();if(!me)return;
+  for(const p of BAN.all){
+    if(p.sameTab)continue;const x=p.presence&&p.presence.x;if(!x)continue;
+    if(BAN.me&&Array.isArray(x.ub)&&x.ub.indexOf(DID)>=0){BAN.me=false;store.set("banned",false);toast("Your ban has been lifted. Welcome back.",6000);netPush();netRender();}
+    if(S.admin)continue;
+    if(!BAN.me&&Array.isArray(x.ban)&&x.ban.indexOf(DID)>=0){BAN.me=true;store.set("banned",true);modLeave("An admin has banned you from online play.");CHAT.mine=[];netPush();netRender();}
+    if(x.kick&&x.kick.p===me.peer&&typeof x.kick.t==="number"&&!BAN.seen[x.kick.t]){BAN.seen[x.kick.t]=1;if(P.online&&!P.over&&P.mode==="game"||WATCH.gid||TN.mine||TN.join)modLeave("An admin removed you from the game.");}
+  }
+}
+function modAct(act,p,did){
+  if(!S.admin)return;
+  if(act==="kick"&&p){BAN.kick={p:p.peer,t:Date.now()};netPush();toast(netName(p)+" was removed from their game.");}
+  else if(act==="ban"&&p){
+    const d=peerDid(p);if(!d){toast("This player is on an older version of the site and cannot be banned yet.");return;}
+    if(!BAN.list.some(b=>b.d===d))BAN.list.push({d,n:netName(p),t:Date.now()});if(BAN.list.length>200)BAN.list.shift();
+    BAN.ub=BAN.ub.filter(x=>x!==d);store.set("bans",BAN.list);BAN.kick={p:p.peer,t:Date.now()};netPush();netRender();toast(netName(p)+" is banned from online play.");
+  }else if(act==="unban"&&did){
+    BAN.list=BAN.list.filter(b=>b.d!==did);store.set("bans",BAN.list);BAN.ub.push(did);if(BAN.ub.length>30)BAN.ub.shift();netPush();netRender();toast("Ban lifted.");
+  }
+}
+function banRender(){
+  const c=$("#netBanCard");if(!c)return;c.hidden=!S.admin;if(!S.admin)return;
+  $("#netBans").innerHTML=BAN.list.length?'<div class="rows">'+BAN.list.map(b=>`<div class="grow" style="cursor:default"><div class="ava" style="background:#ff5b5b;color:#fff">\u2715</div><div class="g1"><b>${esc(b.n||"Player")}</b><small>Banned ${new Date(b.t).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</small></div><button class="btn" data-unban="${esc(b.d)}">Unban</button></div>`).join("")+"</div>":'<p class="muted rk-note">Nobody is banned. Use the Ban button next to a player in the list above.</p>';
+}
 // ---------- spectating: watch any live game from the lobby ----------
 const WATCH={gid:null,g:new Game(),b:null,len:-1,res:""};
 function liveGames(){
@@ -4940,6 +4977,7 @@ function chatClear(btn){
 }
 function chatSend(text,game){
   text=String(text||"").replace(/\s+/g," ").trim().slice(0,160);if(!text||S.chat===false)return false;
+  if(BAN.me)return false;
   const me=netMe();if(!me||!NET.room){toast("Chat works once you are connected to the online lobby.");return false;}
   const now=Date.now();if(now-CHAT.last<500)return false;CHAT.last=now;
   const m={t:now,x:text};if(game==="sp"){if(!WATCH.gid)return false;m.sp=WATCH.gid;}else if(game){if(!P.online)return false;m.to=P.online.peer;m.g=P.online.gid;}
@@ -4981,7 +5019,8 @@ function chatRender(mine){
 }
 function netPush(){
   if(!NET.room)return;
-  const b=NET.pub;NET.room.presence({name:(S.name||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine,clr:CHAT.clr,x:{w:WATCH.gid||null,tn:TN.mine,tj:TN.join,tr:TN.rep}}).catch(()=>{});
+  if(BAN.me){NET.room.presence({name:(S.name||"Guest").slice(0,18),elo:myElo(),inv:null,acc:null,dec:null,g:NET.pub.g&&NET.pub.g.res?NET.pub.g:null,rm:null,ch:null,clr:null,x:{d:DID,bn:1}}).catch(()=>{});return;}
+  const b=NET.pub;NET.room.presence({name:(S.name||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine,clr:CHAT.clr,x:{d:DID,w:WATCH.gid||null,tn:TN.mine,tj:TN.join,tr:TN.rep,ban:S.admin&&BAN.list.length?BAN.list.map(q=>q.d):null,ub:S.admin&&BAN.ub.length?BAN.ub:null,kick:S.admin?BAN.kick:null}}).catch(()=>{});
 }
 // When the site runs on its own server (not inside Claude) the lobby comes from that server: one event stream in, small presence posts out.
 const LOBBY="https://tempo-chess-8m6g.onrender.com/";
@@ -5028,7 +5067,7 @@ async function netInit(){
     NET.state="connecting";if($("#v-online").classList.contains("on"))netRender();const sv=await netServer();
     if(!sv){NET.state="none";if($("#v-online").classList.contains("on"))netRender();return;}
     NET.room=sv;NET.state="on";NET.own=true;netPush();
-    sv.onPeers(ch=>{NET.peers=ch.peers;netSync();},()=>{NET.state="none";NET.room=null;NET.peers=[];netSync();setTimeout(()=>{if(NET.state==="none")netInit();},5000);});
+    sv.onPeers(ch=>{netTake(ch.peers);netSync();},()=>{NET.state="none";NET.room=null;NET.peers=[];netSync();setTimeout(()=>{if(NET.state==="none")netInit();},5000);});
     if($("#v-online").classList.contains("on"))netRender();
     return;
   }
@@ -5036,7 +5075,7 @@ async function netInit(){
   try{r=await window.claude.use("room");}catch(e){}
   if(!r){NET.state="none";if($("#v-online").classList.contains("on"))netRender();return;}
   NET.room=r;NET.state="on";netPush();
-  r.onPeers(ch=>{NET.peers=ch.peers.filter(p=>p.kind==="viewer");netSync();},()=>{NET.state="none";NET.room=null;NET.peers=[];netSync();});
+  r.onPeers(ch=>{netTake(ch.peers.filter(p=>p.kind==="viewer"));netSync();},()=>{NET.state="none";NET.room=null;NET.peers=[];netSync();});
 }
 // A room is a short code. One player creates it, anyone who enters the code (or taps it in the open-rooms list) is paired with them and the game starts by itself.
 const netRoomOf=p=>{const r=p&&p.presence&&p.presence.rm;return r&&typeof r.code==="string"&&/^[A-Z0-9]{4,6}$/.test(r.code)?{code:r.code,host:!!r.host,c:r.c?1:0,pub:!!r.pub}:null;};
@@ -5123,6 +5162,8 @@ function chalBar(){
   el.innerHTML=`<div class="ava" style="background:#f0a04b;color:#3a2206">${esc(netName(from).charAt(0).toUpperCase())}</div><div class="cb-t"><b>${esc(netName(from))} ${rankBadge(rankOf(netElo(from)),18)} <span class="elo num">${netElo(from)}</span> ${from.presence.inv.re?"wants a rematch":"challenges you"}</b><small>${from.presence.inv.re?"Rematch · ":""}You would play ${from.presence.inv.c?"White":"Black"} · ${ntcName(from.presence.inv.tc)}</small></div><button class="btn primary" data-net="accept" data-peer="${esc(from.peer)}">Accept</button><button class="btn" data-net="decline" data-peer="${esc(from.peer)}">Decline</button>`;
 }
 function netSync(){
+  try{modCheck();}catch(e){}
+  if(BAN.me){if($("#v-online").classList.contains("on"))netRender();const cb=$("#chalBar");if(cb)cb.remove();return;}
   setTimeout(chalBar,0);setTimeout(chatTake,0);
   const me=netMe();
   if(me){
@@ -5161,7 +5202,7 @@ function netSync(){
             }
             if(played&&P.tc&&typeof og.t==="number"&&!P.over)P.t[P.color?0:1]=Math.max(0,Math.min(og.t,P.tc.base*4));
           }
-          if(og.res&&!P.over&&!P.fx&&["timeout","timeout vs insufficient material","agreement"].indexOf(og.res.w)>=0&&["1-0","0-1","1/2-1/2"].indexOf(og.res.r)>=0&&(og.res.w==="agreement"?og.res.r==="1/2-1/2":true))finish(og.res.r,og.res.w);
+          if(og.res&&!P.over&&!P.fx&&["timeout","timeout vs insufficient material","agreement","admin decision"].indexOf(og.res.w)>=0&&(og.res.w!=="admin decision"||og.res.r===(P.color===0?"1-0":"0-1"))&&["1-0","0-1","1/2-1/2"].indexOf(og.res.r)>=0&&(og.res.w==="agreement"?og.res.r==="1/2-1/2":true))finish(og.res.r,og.res.w);
           if(og.res&&!P.over&&!P.fx&&og.res.w==="resignation")finish(P.color===0?"1-0":"0-1","resignation");
         }
       }
@@ -5186,6 +5227,8 @@ function netWatch(){
 async function netAct(act,peer){
   const me=netMe(),p=NET.peers.find(x=>x.peer===peer),b=NET.pub;
   if(act==="back"){go("play");return;}
+  if(BAN.me)return;
+  if(act==="kick"||act==="ban"){modAct(act,NET.peers.find(x=>x.peer===peer));return;}
   if(act==="retry"){if(NET.state==="none")netInit();return;}
   if(!me||!NET.room)return;
   if(act==="cancel"){b.inv=null;netPush();netRender();return;}
@@ -5226,7 +5269,7 @@ function netList(){
     else if(mine){st="Challenge sent. Waiting for an answer.";btn=`<button class="btn" data-net="cancel" data-peer="${esc(p.peer)}">Cancel</button>`;}
     else if(inGame){st="In a game";btn="";}
     else if(P.online&&!P.over){btn="";}
-    return `<div class="grow" style="cursor:default"><div class="ava" style="background:#f0a04b;color:#3a2206">${esc(n.charAt(0).toUpperCase())}</div><div class="g1"><b>${esc(n)} ${rankBadge(rankOf(netElo(p)),18)} <span class="elo num">${netElo(p)}</span>${p.isMe?' <span class="muted">(your other tab)</span>':""}</b><small>${st}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn}<button class="btn ghost-mute" data-net="mute" data-peer="${esc(p.peer)}" title="${mutedPeer(p)?"Show this player's chat again":"Hide this player's chat for you"}">${mutedPeer(p)?"Unmute":"Mute"}</button></div></div>`;
+    return `<div class="grow" style="cursor:default"><div class="ava" style="background:#f0a04b;color:#3a2206">${esc(n.charAt(0).toUpperCase())}</div><div class="g1"><b>${esc(n)} ${rankBadge(rankOf(netElo(p)),18)} <span class="elo num">${netElo(p)}</span>${p.isMe?' <span class="muted">(your other tab)</span>':""}</b><small>${st}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn}<button class="btn ghost-mute" data-net="mute" data-peer="${esc(p.peer)}" title="${mutedPeer(p)?"Show this player's chat again":"Hide this player's chat for you"}">${mutedPeer(p)?"Unmute":"Mute"}</button>${S.admin?`${pr.g&&!pr.g.res?`<button class="btn mod" data-net="kick" data-peer="${esc(p.peer)}" title="End this player's game. Their opponent wins.">Kick from game</button>`:""}<button class="btn mod" data-net="ban" data-peer="${esc(p.peer)}" title="Ban this player's device from online play">Ban</button>`:""}</div></div>`;
   }).join("")+"</div>";
 }
 function netRender(){
@@ -5234,9 +5277,11 @@ function netRender(){
   if(NET.state!=="on"){
     el.innerHTML=`<div class="card empty-card">${NET.state==="connecting"||NET.state==="off"?"Connecting to the online lobby. If the server was asleep this can take up to a minute.":"Could not reach the online server. Check your internet connection, then <button class=\"lk\" data-net=\"retry\">try again</button>."}</div>`;return;
   }
+  if(BAN.me){el.innerHTML='<div class="card empty-card">An admin has banned you from online play on this site. Bots, puzzles, lessons and same-screen games still work.</div>';return;}
   if(!$("#netSearch")){
     el.innerHTML=`<div class="card lobby-me"><div class="field"><label for="netName">Your name in the lobby</label><input id="netName" class="txt" maxlength="18" placeholder="Type your name" autocomplete="off" spellcheck="false"></div><div class="field"><span>You play</span><div class="seg" id="netColor"></div></div><div class="field"><span>Clock for games you start</span><div class="seg wrap" id="netTc"></div></div><div id="netMeLine"></div></div>
 <div class="card lobby-card"><div class="lobby-h"><b><i class="livedot"></i>Players online</b><span class="muted num" id="netCount"></span></div><div class="field" id="netSearchBox" hidden><input id="netSearch" class="txt" style="font-weight:400" placeholder="Search by name" autocomplete="off" aria-label="Search players by name"></div><div id="netList"></div></div>
+<div class="card lobby-card" id="netBanCard" hidden><div class="lobby-h"><b>Banned players</b><span class="muted">Admin only</span></div><div id="netBans"></div></div>
 <div class="card lobby-card" id="netLiveCard" hidden><div class="lobby-h"><b><i class="livedot"></i>Live games</b><span class="muted">Watch a game in progress</span></div><div id="netLive"></div></div>
 <div class="card lobby-card"><div class="lobby-h"><b>Tournaments</b><span class="muted">Knockout · winner takes the trophy</span></div><div id="netTour"></div></div>
 <div class="card lobby-card" id="lobChatCard"><div class="lobby-h"><b>Lobby chat</b><span class="muted">Everyone online can read this</span><button type="button" class="chat-clr" hidden>Delete all chats for everyone</button></div><div class="gc-list lob" id="lobChat" aria-live="polite"></div><form class="gc-form" id="lobForm"><input id="lobIn" class="txt" maxlength="160" placeholder="Say something to everyone" autocomplete="off" aria-label="Lobby message"><button class="btn primary" type="submit">Send</button></form></div>
@@ -5251,7 +5296,7 @@ function netRender(){
   $("#netCount").textContent=n?n+(n===1?" other player":" other players"):"just you so far";$("#netSearchBox").hidden=n<7&&!NET.q;
   $("#netTc").innerHTML=NTCS.map(o=>`<button type="button" data-ntc="${o[0]}" aria-pressed="${ntcOk(S.ntc)===o[0]}">${o[1]}</button>`).join("");
   $("#netColor").innerHTML=[["white","White"],["random","Random"],["black","Black"]].map(o=>`<button type="button" data-nc="${o[0]}" aria-pressed="${NET.color===o[0]}">${o[1]}</button>`).join("");
-  liveRender();tnRender();
+  liveRender();tnRender();banRender();
   const rm=NET.pub.rm,el2=$("#netRoom");
   if(rm){
     const mates=NET.peers.filter(p=>!p.sameTab&&(netRoomOf(p)||{}).code===rm.code);
@@ -5539,6 +5584,7 @@ function wire(){
   $("#ranksBody").addEventListener("click",e=>{const b=e.target.closest("[data-skin]");if(!b||b.disabled)return;S.board=b.dataset.skin;applySettings();renderRanks();toast("Board skin applied.");});
   $("#netBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="netCode")netAct("joinroom");});
   $("#netBody").addEventListener("click",e=>{const b=e.target.closest("[data-net]");if(b)netAct(b.dataset.net,b.dataset.peer||b.dataset.code);const c=e.target.closest("[data-nc]");if(c){NET.color=c.dataset.nc;netRender();}const tc=e.target.closest("[data-ntc]");if(tc){S.ntc=tc.dataset.ntc;applySettings();netRender();}
+    const ub=e.target.closest("[data-unban]");if(ub){modAct("unban",null,ub.dataset.unban);return;}
     const wb=e.target.closest("[data-watch]");if(wb)watchOpen(wb.dataset.watch);
     const tb=e.target.closest("[data-tn]");if(tb){if(tb.dataset.tn==="leave")tnLeave();else tnCreate(+tb.dataset.tn);}
     const tj=e.target.closest("[data-tnj]");if(tj){if(P.online&&!P.over){toast("Finish your current game first.");return;}TN.mine=null;TN.rep=null;TN.join=tj.dataset.tnj;netPush();netRender();toast("Joined. The tournament starts when it is full.");}});
@@ -5621,7 +5667,7 @@ function init(){
   fInit();
   wire();applySettings();
   homeSync(false);syncBoard(PB,P.game,false);
-  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,QZ,TN,WATCH,LN,LESSONS,CHAT,chatSend,OX,netOffer,netAnswer,reactSend,MUTE,FXR,FX3D,FXM,Snd,NET,RT,rankFx,rankAfterGame,renderRanks,applySettings};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
+  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,QZ,TN,WATCH,LN,LESSONS,BAN,CHAT,chatSend,OX,netOffer,netAnswer,reactSend,MUTE,FXR,FX3D,FXM,Snd,NET,RT,rankFx,rankAfterGame,renderRanks,applySettings};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
   setTimeout(()=>{try{if(S.fx==="movie"&&S.anim){FXR.init();FX3D.init();}}catch(e){}},2500);
   Engine.init();if(S.admin)ASF.load();netInit();setInterval(netWatch,2000);
   setInterval(tick,100);
