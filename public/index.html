@@ -1742,6 +1742,17 @@ body.full #dockPrev{border-radius:16px 16px 16px 4px}
 #annBar button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:20px;line-height:1;cursor:pointer}
 @keyframes annin{from{opacity:0;transform:translate(-50%,-40px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @keyframes annring{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+
+/* admin buttons can be tucked away */
+#showFab{display:none}
+body.fabmin #fabBox .btn{display:none}
+body.fabmin #fabBox #showFab{display:inline-flex;opacity:.45;padding:5px 10px;font-size:11px;min-height:0;width:auto;align-self:flex-end}
+body.fabmin #fabBox #showFab:hover{opacity:1}
+body.fabmin #fabBox{width:auto!important}
+body.fabmin #fabBox:not([hidden])~#chatDock{bottom:52px}
+@media (min-width:761px){body:not(.full) #fabBox{flex-wrap:wrap;justify-content:flex-end;max-width:400px}body:not(.full) #fabBox .btn{padding:9px 13px;font-size:13px}
+  body:not(.full):not(.fabmin) #fabBox:not([hidden])~#chatDock{bottom:172px}}
+@media (max-aspect-ratio:1/1){body.full #fabBox{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 20px)}body.full #fabBox .btn{padding:5px 7px;font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -2273,10 +2284,10 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,ntc:"none",variant:"std",size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 90 · 2 Dec";
+const BUILD="Build 91 · 2 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
-(function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==1){S.admin=false;S.av=1;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
+(function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==2){S.admin=false;S.fabHide=false;S.av=2;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
 let HISTORY=store.get("history",[]);
 let STATS=store.get("stats",{});
 // ---------- rating (Glicko-1: big swings while new, settling as more games are played) ----------
@@ -2958,7 +2969,7 @@ function codeDlg(){
     const key=e=>{if(e.key==="Escape")close(false);};
     m.addEventListener("click",e=>{if(e.target===m||e.target.closest('[data-a="0"]'))close(false);});
     m.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const inp=m.querySelector("#adminCode");
-      if(inp.value.trim().toLowerCase()==="tempoisbest")close(true);else{m.querySelector("#adminErr").textContent="That code is not correct.";inp.value="";inp.focus();}});
+      if(inp.value.trim()==="12332168")close(true);else{m.querySelector("#adminErr").textContent="That code is not correct.";inp.value="";inp.focus();}});
     document.addEventListener("keydown",key);document.body.appendChild(m);m.querySelector("#adminCode").focus();
   });
 }
@@ -3013,7 +3024,7 @@ function applySettings(){
   boards.forEach(b=>b.refresh());
   store.set("settings",S);
   $("#themeBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9c0-1.7-1.4-3-3-3h-2.200a2 2 0 0 1-1.400-3.400A2 2 0 0 0 13 3z"/><circle cx="7.500" cy="11.500" r="1"/><circle cx="10" cy="7.500" r="1"/><circle cx="8.500" cy="15.500" r="1"/></svg><span>Theme: '+THEMES[S.theme][0]+"</span>";
-  $("#adminBtn").innerHTML=IC.lock+"<span>"+(S.admin?"Lock admin":"Admin")+"</span>";$("#fabBox").hidden=!S.admin;try{chatRender();if($("#v-online").classList.contains("on")&&NET.state==="on")netRender();}catch(e){}
+  $("#adminBtn").innerHTML=IC.lock+"<span>"+(S.admin?"Lock admin":"Admin")+"</span>";$("#fabBox").hidden=!S.admin;document.body.classList.toggle("fabmin",!!S.fabHide);try{chatRender();if($("#v-online").classList.contains("on")&&NET.state==="on")netRender();}catch(e){}
   if($("#animBtn"))$("#animBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span>'+(S.anim?"Animations on":"Animations off")+"</span>";
   $("#soundBtn").innerHTML=(S.sound?IC.sound+"<span>Sound on</span>":IC.mute+"<span>Sound off</span>");
   netPush();
@@ -5628,7 +5639,7 @@ function renderPrefs(){
     <div class="field"><span>Sound style</span>${seg("sndTheme",[["clack","Clack"],["wood","Wood"],["glass","Glass"],["pop","Soft pop"]])}</div>
     ${tog("uiSound","Button click sounds")}
     ${tog("music","Checkmate boom and ending chord")}
-    ${tog("chatter","Bot chat messages")}${tog("chat","Chat (lobby and in online games)")}${tog("premove","Pre-moves (line up as many replies as you like while the opponent thinks)")}${tog("autoQueen","Always promote to a queen")}
+    ${tog("chatter","Bot chat messages")}${S.admin?tog("fabHide","Hide the admin buttons (admin stays unlocked)"):""}${tog("chat","Chat (lobby and in online games)")}${tog("premove","Pre-moves (line up as many replies as you like while the opponent thinks)")}${tog("autoQueen","Always promote to a queen")}
     <div class="field"><span>Default clock</span>${seg("tc",TCS)}</div>
   </div>
   <div class="card"><h2>Engine and data</h2>
@@ -5875,6 +5886,9 @@ function wire(){
   const fsch=()=>{const el=document.fullscreenElement||document.webkitFullscreenElement;if(el)FULL.native=true;else if(FULL.on&&FULL.native)setFull(false);};
   document.addEventListener("fullscreenchange",fsch);document.addEventListener("webkitfullscreenchange",fsch);
   $("#adminBtn").onclick=adminToggle;$("#hintFab").onclick=e=>{e.currentTarget.blur();adminKey();};$("#lockFab").onclick=adminLock;$("#autoFab").onclick=e=>{e.currentTarget.blur();autoToggle();};$("#loopFab").onclick=e=>{e.currentTarget.blur();loopToggle();};$("#eloFab").onclick=e=>{e.currentTarget.blur();eloGive(null);};$("#annFab").onclick=e=>{e.currentTarget.blur();annSend();};
+  const fabMin=v=>{S.fabHide=!!v;store.set("settings",S);document.body.classList.toggle("fabmin",!!v);};
+  $("#hideFab").onclick=e=>{e.currentTarget.blur();fabMin(true);toast("Admin buttons hidden. Space still shows the best move. Click the small Admin tab to bring them back.",5200);};
+  $("#showFab").onclick=e=>{e.currentTarget.blur();fabMin(false);};document.body.classList.toggle("fabmin",!!S.fabHide);
   $("#fSeats").onclick=e=>{const b=e.target.closest("button");if(b){S.fseats[+b.parentElement.dataset.seat]=b.dataset.v;store.set("settings",S);fRender();}};
   $("#fStart").onclick=()=>{fInit();F.mode="game";F.turn=3;F.log=[];fNext();};
   $("#fNew").onclick=async()=>{if(!F.over&&!(await confirmDlg("Start a new four-player game?","The current game will be abandoned.","New game",true)))return;F.tok++;F.mode="setup";fInit();fRender();};
@@ -5937,7 +5951,7 @@ function wire(){
 function init(){
   buildShell();brShow();trophyShow();
   const fb=document.createElement("div");fb.id="fullBar";fb.hidden=true;fb.innerHTML=`<button class="btn" id="fbExit">Exit full screen</button><button class="btn" id="fbUndo">Undo</button><button class="btn danger" id="fbResign">Resign</button>`;document.body.appendChild(fb);
-  const fab=document.createElement("div");fab.id="fabBox";fab.hidden=true;fab.innerHTML=`<button id="autoFab" class="btn">Auto play: off</button><button id="loopFab" class="btn">Auto replay: off</button><button id="eloFab" class="btn">Give myself Elo</button><button id="annFab" class="btn">Announce</button><button id="hintFab" class="btn primary">Best move</button><button id="lockFab" class="btn" aria-label="Lock admin">${IC.lock}Lock</button>`;document.body.appendChild(fab);
+  const fab=document.createElement("div");fab.id="fabBox";fab.hidden=true;fab.innerHTML=`<button id="autoFab" class="btn">Auto play: off</button><button id="loopFab" class="btn">Auto replay: off</button><button id="eloFab" class="btn">Give myself Elo</button><button id="annFab" class="btn">Announce</button><button id="hideFab" class="btn" title="Hide these buttons. Admin stays unlocked.">Hide buttons</button><button id="showFab" class="btn" title="Show the admin buttons" aria-label="Show the admin buttons">Admin</button><button id="hintFab" class="btn primary">Best move</button><button id="lockFab" class="btn" aria-label="Lock admin">${IC.lock}Lock</button>`;document.body.appendChild(fab);
   HB=new Board($("#homeBoard"),{canMove:sq=>{const p=HG.c.at(sq);return p!==0&&(p&8)===HG.c.turn();},targets:sq=>targetsFor(HG,sq),options:(f,t)=>optionsFor(HG,f,t),
     move:(u,inst)=>pzMove(u,inst)});
   PB=new Board($("#board"),playCtl);
