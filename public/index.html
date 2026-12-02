@@ -2224,7 +2224,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,ntc:"none",variant:"std",size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 85 · 2 Dec";
+const BUILD="Build 86 · 2 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==1){S.admin=false;S.av=1;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -2378,6 +2378,10 @@ const BOTS=[
   style:"Deep calculation, opening theory, positional judgement and precise endgames.",desc:"Engine-grade accuracy at full strength. Built to test experienced players. Expect no gifts."}
 ];
 BOTS.forEach((b,i)=>{b.level=i+1;b.lines=Object.assign({greet:b.greet},TIER[i>>1]);});
+// PD: the weakest opponent there is. It looks at every move it has and picks the one that is worst for itself.
+{const pd={id:"pd",name:"PD",elo:1,diff:"Always blunders",color:"#9aa3ad",book:0,err:[0,0],think:[450,950],eng:{rand:1,depth:1,q:false,noise:400},worst:true,level:0,greet:"I have a plan. It is a terrible plan.",
+  style:"Finds the worst move in every position and plays it.",desc:"PD gives away pieces, walks into checkmates and never takes anything for free. Rated 1, the lowest rating in the game."};
+ pd.lines=Object.assign({},TIER[0],{greet:pd.greet,think:["Hmm, which move loses fastest?","Let me find something truly bad.","Thinking. Badly."],better:"Wait, I found something even worse."});BOTS.unshift(pd);}
 const CHEAP={depth:1,q:true,noise:60};
 const botById=id=>BOTS.find(b=>b.id===id)||BOTS[1];
 const TCS=[["none","No clock"],["1|0","1 min"],["3|2","3 | 2"],["5|0","5 min"],["10|0","10 min"],["15|10","15 | 10"],["30|0","30 min"]];
@@ -2470,7 +2474,8 @@ function pieceSVG(code,set){
   return svgUid(svgCache[key]=s);
 }
 function botAvatar(b){
-  const eye="#f4f7f1",L=Math.ceil(b.level/2);let f="";
+  const eye="#f4f7f1",L=Math.ceil(b.level/2)||1;let f="";
+  if(b.worst)return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${b.color}"/><rect x="22" y="30" width="56" height="48" rx="14" fill="#1f2221"/><path d="M50 30V18" stroke="#1f2221" stroke-width="4"/><path d="M50 18q8-6 12 2" fill="none" stroke="#1f2221" stroke-width="4" stroke-linecap="round"/><path d="M32 46l10 8M42 46l-10 8M58 46l10 8M68 46l-10 8" stroke="${eye}" stroke-width="3.6" stroke-linecap="round"/><path d="M40 68q5-6 10 0t10 0" fill="none" stroke="${eye}" stroke-width="3.4" stroke-linecap="round"/></svg>`;
   if(L===1)f=`<path d="M50 30V16" stroke="#1f2221" stroke-width="4"/><circle cx="50" cy="14" r="5" fill="#1f2221"/><circle cx="38" cy="52" r="8" fill="${eye}"/><circle cx="63" cy="50" r="6" fill="${eye}"/><circle cx="40" cy="54" r="3" fill="#1f2221"/><circle cx="62" cy="49" r="2.500" fill="#1f2221"/><circle cx="50" cy="66" r="3" fill="${eye}"/>`;
   else if(L===2)f=`<path d="M50 30V18" stroke="#1f2221" stroke-width="4"/><circle cx="50" cy="16" r="4" fill="#1f2221"/><circle cx="38" cy="50" r="6" fill="${eye}"/><circle cx="62" cy="50" r="6" fill="${eye}"/><path d="M40 63q10 7 20 0" fill="none" stroke="${eye}" stroke-width="3.500" stroke-linecap="round"/>`;
   else if(L===3)f=`<path d="M36 30l-6-12M64 30l6-12" stroke="#1f2221" stroke-width="4" stroke-linecap="round"/><rect x="31" y="45" width="14" height="9" rx="4" fill="${eye}"/><rect x="55" y="45" width="14" height="9" rx="4" fill="${eye}"/><path d="M42 64h12l6-3" fill="none" stroke="${eye}" stroke-width="3.500" stroke-linecap="round"/>`;
@@ -2733,8 +2738,18 @@ function workerMain(){
   var C=ChessCore();
   onmessage=function(e){
     var d=e.data,i,r;
-    if(d.type==="go"){
-      C.reset();for(i=0;i<d.moves.length;i++)C.make(C.fromUci(d.moves[i]));
+    if(d.type==="worst"){
+      if(d.fen)C.loadFen(d.fen);else C.reset();for(i=0;i<d.moves.length;i++)C.make(C.fromUci(d.moves[i]));
+      var wl=C.legalMoves().slice(),wm=null,ws=-1e12,wk,wsc,wst,per=Math.max(8,Math.min(60,d.time/Math.max(1,wl.length)));
+      for(wk=0;wk<wl.length;wk++){
+        C.make(wl[wk]);wst=C.status();
+        // the opponent's view of the position after this move: the higher, the worse the move. Never mate or stalemate by accident.
+        if(wst.over)wsc=-1e9;else{r=C.think(per,3);wsc=r?r.score:0;}
+        C.unmake();wsc+=Math.random()*12;if(wsc>ws){ws=wsc;wm=wl[wk];}
+      }
+      postMessage({type:"worst",id:d.id,move:wm?C.uci(wm):null});
+    }else if(d.type==="go"){
+      if(d.fen)C.loadFen(d.fen);else C.reset();for(i=0;i<d.moves.length;i++)C.make(C.fromUci(d.moves[i]));
       r=C.botMove(d.cfg,function(depth,m){postMessage({type:"info",id:d.id,depth:depth,move:C.uci(m)});});
       postMessage({type:"best",id:d.id,move:r?C.uci(r.move):null,score:r?r.score:0});
     }else if(d.type==="pos"){
@@ -2833,7 +2848,7 @@ const Engine={
       if(done||id!==this.id)return;
       if(!this.w){setTimeout(()=>finish(localPick(req.moves,Object.assign({},req.bot.eng,{time:Math.min(req.time,600),force:req.force||null})),null),20);return;}
       this.busy=true;this.cb=finish;this.info=onInfo;
-      this.w.postMessage({type:"go",id,moves:req.moves,cfg:Object.assign({},req.bot.eng,{time:req.time,force:req.force||null})});
+      this.w.postMessage({type:"go",id,moves:req.moves,fen:req.fen||null,cfg:Object.assign({},req.bot.eng,{time:req.time,force:req.force||null})});
     };
     if(req.bot.sf&&this.sfState==="ready"&&!req.force){
       const start=()=>{
@@ -2843,7 +2858,7 @@ const Engine={
         r.t=setTimeout(()=>{if(this.sfReq===r&&this.sfDead)this.sfDead();},req.time+6000);
         this.sfReq=r;this.sfBusy=true;const o=req.bot.sf;
         this.sf.postMessage("setoption name Skill Level value "+o.skill);
-        this.sf.postMessage("position startpos"+(req.moves.length?" moves "+req.moves.join(" "):""));
+        this.sf.postMessage((req.fen?"position fen "+req.fen:"position startpos")+(req.moves.length?" moves "+req.moves.join(" "):""));
         this.sf.postMessage(o.depth?"go depth "+o.depth:"go movetime "+Math.round(req.time));
       };
       if(this.sfBusy)this.sfQueue=start;else start();
@@ -2853,9 +2868,9 @@ const Engine={
     if(this.sfBusy&&this.sfReq&&!this.sfReq.cancelled){this.sfReq.cancelled=true;try{this.sf.postMessage("stop");}catch(e){}}this.sfQueue=null;}
 };
 function engineLabel(){const el=$("#engLabel");if(!el)return;
-  el.textContent=Engine.sfState==="ready"?"The three strongest bots (Viktor, Soren and Aurelia) are running on Stockfish 10. The other seven use the built-in engine with strength limits.":
+  el.textContent=Engine.sfState==="ready"?"The three strongest bots (Viktor, Soren and Aurelia) are running on Stockfish 10. The others use the built-in engine with strength limits.":
     Engine.sfState==="loading"?"Loading Stockfish for the three strongest bots. Until it is ready, all bots use the built-in engine.":
-    "Stockfish could not be loaded here, so all ten bots use the built-in search engine at ten strength settings.";
+    "Stockfish could not be loaded here, so every bot uses the built-in search engine at its own strength setting.";
   const ae=$("#admEng");if(ae)ae.textContent=ASF.state==="ready"?"Admin hints: Stockfish 10 at full strength is loaded.":ASF.state==="loading"?"Admin hints: loading Stockfish.":ASF.state==="dead"?"Admin hints: Stockfish could not be loaded here, so hints come from the weaker built-in engine.":"Admin hints: Stockfish loads when admin is unlocked.";}
 function bookMove(g,bot){
   if(g.moves.length>=bot.book)return null;
@@ -4423,11 +4438,18 @@ function requestBot(prev){
   if(prev){if(prev.cap&&Math.random()<0.6)say(pick(bot.lines.react));else say(pick(bot.lines.think),true);}
   let first=null,changed=false;
   const deliver=(u,score,slip)=>{setTimeout(()=>{if(tok!==P.token||P.over||P.mode!=="game")return;applyBot(u,score,slip);},Math.max(0,target-(performance.now()-t0)));};
+  if(bot.worst){
+    const w=Engine.makeWorker(),pickAny=()=>{const l=g.c.legalMoves();return l.length?g.c.uci(l[Math.floor(Math.random()*l.length)]):null;};let got=false;
+    const end=u=>{if(got)return;got=true;try{w&&w.terminate();}catch(e){}if(!u||!g.c.fromUci(u))u=pickAny();if(u)deliver(u,null,"blunder");};
+    if(!w){end(null);return;}
+    w.onmessage=e=>{if(e.data&&e.data.type==="worst")end(e.data.move);};w.onerror=()=>end(null);setTimeout(()=>end(null),4000);
+    w.postMessage({type:"worst",id:tok,moves:g.moves.slice(),fen:g.start||null,time:Math.max(200,target*0.7)});return;
+  }
   const bk=P.variant==="960"?null:bookMove(g,bot);if(bk){deliver(bk,null);return;}
   const er=bot.err,roll=g.moves.length<6?1:Math.random(),force=roll<er[1]?"blunder":roll<er[0]+er[1]?"mistake":null;
   if(Math.random()<0.15)target*=1.6;
   if(AUTO.on&&S.admin)target=Math.min(target,160);
-  Engine.go({moves:g.moves.slice(),bot,force,time:Math.max(120,target*0.8)},(u,score)=>deliver(u,score,force),(depth,mv)=>{
+  Engine.go({moves:g.moves.slice(),fen:g.start||null,bot,force,time:Math.max(120,target*0.8)},(u,score)=>deliver(u,score,force),(depth,mv)=>{
     if(tok!==P.token)return;
     if(depth>=4){if(first&&mv!==first&&!changed){changed=true;say(bot.lines.better);}first=mv;}
   });
