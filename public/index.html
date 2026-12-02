@@ -1684,6 +1684,15 @@ body.still .ava.rkring.rt4{animation:none}
 .ln-item b{font:700 15px var(--display)}.ln-item small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}.ln-item em{font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .ln-q{margin:10px 0 4px;font-size:15px;line-height:1.5}
 .btn.mod{padding:8px 12px;font-size:12.5px;border-color:color-mix(in srgb,#ff5b5b 55%,var(--hair));color:#ff8080;background:color-mix(in srgb,#ff5b5b 9%,transparent)}.btn.mod:hover{background:color-mix(in srgb,#ff5b5b 22%,transparent)}
+
+/* trophies */
+.tb-cup{gap:7px;padding:0 13px 0 9px}.tb-cup .cup{flex:none;filter:drop-shadow(0 0 6px rgba(255,207,74,.55))}.tb-cup b{font:700 14px/1 var(--mono)}
+.cab{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.cab-i{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:16px 12px;border-radius:16px;border:1px solid color-mix(in srgb,#ffcf4a 35%,var(--hair));background:radial-gradient(120px 80px at 50% 18%,rgba(255,207,74,.16),transparent 70%),var(--well);transition:transform .25s var(--ease)}
+.cab-i:hover{transform:translateY(-3px)}
+.cab-i .cup{filter:drop-shadow(0 6px 14px rgba(255,190,40,.45))}
+.cab-i b{font:700 14px var(--display)}.cab-i small{color:var(--muted);font-size:12px;line-height:1.4}
+.cupfx .rf-new .rk{filter:drop-shadow(0 0 26px rgba(255,207,74,.75))}
 </style>
 </head>
 <body>
@@ -2215,7 +2224,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,ntc:"none",variant:"std",size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 83 · 2 Dec";
+const BUILD="Build 84 · 2 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==1){S.admin=false;S.av=1;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -2331,6 +2340,7 @@ function renderRanks(){
       ${RT.ranks.length?'<div class="rk-hist">'+RT.ranks.slice(0,12).map(x=>`<div class="${x.b>x.a?"up":"down"}"><i>${x.b>x.a?"▲":"▼"}</i>${rankBadge(x.b,22)}<span><b>${x.b>x.a?"Promoted to ":"Demoted to "}${RANKS[x.b][0]}</b><small class="muted">${day(x.t)} · <span class="num">${x.e}</span> Elo</small></span></div>`).join("")+"</div>":'<p class="muted rk-note">No promotions or demotions yet. Rated games move your Elo, and crossing a rank line shows up here.</p>'}
     </div>
   </div>
+  <div class="card rk-card" style="margin-bottom:14px"><div class="rk-h"><b>Trophy cabinet</b><span class="muted">${TROPH.length} tournament ${TROPH.length===1?"win":"wins"}</span></div>${trophyHTML()}</div>
   <div class="card rk-card"><div class="rk-h"><b>All ranks</b><span class="muted">Each rank unlocks a board skin for good</span></div>
     <div class="rk-ladder">${RANKS.map((x,k)=>{const sk=SKINS.find(z=>z[4]===k),open=k<=pk;return `<div class="rk-step${k===i?" cur":""}${open?" open":""}" style="--rk1:${x[2]};--rk2:${x[3]}">${rankBadge(k,44)}<div><b>${x[0]}</b><small class="num">${rankRange(k)}</small></div>${sk?`<button class="rk-skin" data-skin="${sk[0]}" ${open?"":"disabled"} title="${open?"Use the "+sk[1]+" board":"Reach "+x[0]+" to unlock"}"><span class="sw"><i style="background:${sk[2]}"></i><i style="background:${sk[3]}"></i><i style="background:${sk[3]}"></i><i style="background:${sk[2]}"></i></span><em>${sk[1]}${open?(S.board===sk[0]?" · in use":""):" · locked"}</em></button>`:'<span class="rk-skin none"><em>Starting rank</em></span>'}</div>`;}).join("")}</div></div>`;
   const me=$("#lbList .me");if(me){const l=$("#lbList");l.scrollTop=Math.max(0,me.offsetTop-l.clientHeight/2);}
@@ -2901,7 +2911,7 @@ async function adminToggle(){
   if(P.mode==="game")renderGame();if(FULL.on)fullBar();
 }
 // ---------- routing ----------
-const VIEWS=["home","play","puzzles","learn","ranks","watch","online","four","analysis","games","review","profile","prefs"];
+const VIEWS=["home","play","puzzles","learn","ranks","watch","online","analysis","games","review","profile","prefs"];
 function go(v){if(location.hash==="#"+v)show();else location.hash=v;}
 function show(){
   let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v="home";
@@ -4874,6 +4884,30 @@ function liveRender(){
   $("#netLiveCard").hidden=!gs.length;
   el.innerHTML='<div class="rows">'+gs.map(x=>`<div class="grow" style="cursor:default"><div class="ava" style="background:#7c5cff;color:#fff">▶</div><div class="g1"><b>${esc(netName(x.w))} <span class="muted">vs</span> ${esc(netName(x.b))}</b><small>${netElo(x.w)} vs ${netElo(x.b)} · move ${Math.floor(x.n/2)+1}</small></div><button class="btn primary" data-watch="${esc(x.gid)}">Watch</button></div>`).join("")+"</div>";
 }
+// ---------- trophies: one for every tournament you win, kept for good ----------
+const TROPH=store.get("trophies",[]);
+{const old=+store.get("cups",0)||0;while(TROPH.length<old)TROPH.push({id:"old"+TROPH.length,t:0,size:0,beat:""});}
+const CUP=px=>`<svg class="cup" viewBox="0 0 64 64" width="${px}" height="${px}" role="img" aria-label="Trophy"><defs><linearGradient id="cupg${px}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffcf4a"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs><path d="M18 8h28v14c0 9-6 16-14 16s-14-7-14-16z" fill="url(#cupg${px})" stroke="#8a5c00" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 12H8v4c0 7 5 12 12 12M46 12h10v4c0 7-5 12-12 12" fill="none" stroke="url(#cupg${px})" stroke-width="4" stroke-linecap="round"/><path d="M28 38h8v8h-8z" fill="#e0a520"/><path d="M20 46h24v6H20z" fill="url(#cupg${px})" stroke="#8a5c00" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 52h32v5H16z" fill="#6b4a12" stroke="#3d2a08" stroke-width="1.2" stroke-linejoin="round"/><path d="M24 12c0 8 1 14 4 19" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round"/><path d="M32 15l2.200 4.500 5 .700-3.600 3.500.900 4.900-4.500-2.300-4.500 2.300.900-4.900-3.600-3.500 5-.700z" fill="#fff" fill-opacity=".9"/></svg>`;
+function trophyShow(){const el=$("#tbCup");if(!el)return;el.hidden=!TROPH.length;el.innerHTML=CUP(22)+"<b class='num'>"+TROPH.length+"</b><span>"+(TROPH.length===1?"trophy":"trophies")+"</span>";}
+function trophyWin(t,beat){
+  if(TROPH.some(x=>x.id===t.id))return;
+  TROPH.push({id:t.id,t:Date.now(),size:t.size,tc:t.tc,beat:String(beat||"").slice(0,18)});store.set("trophies",TROPH);store.set("cups",TROPH.length);trophyShow();
+  const el2=$("#tbCup");if(el2){el2.classList.remove("hit");void el2.offsetWidth;el2.classList.add("hit");}
+  Snd.play("win");
+  if(!S.anim){toast("You won the tournament! A trophy was added to your cabinet.",7000);return;}
+  let tries=0;const go2=()=>{if(++tries<200&&(document.body.classList.contains("editing")||P.fx||$(".rankfx"))){setTimeout(go2,400);return;}
+    const el=document.createElement("div");el.className="rankfx up cupfx";el.style.setProperty("--rk1","#ffd75a");el.style.setProperty("--rk2","#b87a00");el.setAttribute("role","dialog");el.setAttribute("aria-label","Tournament won");
+    let sp="";for(let i=0;i<54;i++){const an=Math.random()*360,d=150+Math.random()*340;sp+=`<i style="--a:${an.toFixed(0)}deg;--d:${d.toFixed(0)}px;--t:${(0.7+Math.random()*1).toFixed(2)}s;--w:${(3+Math.random()*6).toFixed(1)}px;background:${Math.random()<.6?"#ffd75a":"#fff"}"></i>`;}
+    el.innerHTML=`<div class="rf-bg"></div><div class="rf-rays"></div><div class="rf-ring"></div><div class="rf-ring r2"></div><div class="rf-flash"></div><div class="rf-stage"><div class="rf-sparks">${sp}</div><div class="rf-new"><span class="rk">${CUP(210)}</span></div></div>
+      <div class="rf-text"><div class="rf-k">Tournament champion</div><div class="rf-n">${esc(S.name||"You")}</div><div class="rf-s">${t.size}-player knockout${beat?" · final won against "+esc(beat):""}<br><b>Trophy number ${TROPH.length} added to your cabinet</b></div><div class="rf-h">Click anywhere to continue</div></div>`;
+    document.body.appendChild(el);const close=()=>{if(el.dataset.x)return;el.dataset.x=1;el.classList.add("out");setTimeout(()=>el.remove(),450);};el.addEventListener("click",close);setTimeout(close,6500);
+    try{Snd.play("rise");setTimeout(()=>Snd.play("clang"),1150);}catch(e){}};
+  setTimeout(go2,1400);
+}
+function trophyHTML(){
+  if(!TROPH.length)return '<p class="muted rk-note">No trophies yet. Win a knockout tournament on the Online page and your trophy is kept here for good.</p>';
+  return '<div class="cab">'+TROPH.slice().reverse().map((x,i)=>`<div class="cab-i">${CUP(58)}<b>${x.size?x.size+"-player knockout":"Tournament"}</b><small>${x.t?new Date(x.t).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"Earlier win"}${x.beat?" · beat "+esc(x.beat)+" in the final":""}</small></div>`).join("")+"</div>";
+}
 // ---------- tournaments: a 4 or 8 player knockout run from the host's browser ----------
 const TN={mine:null,join:null,rep:null,first:{},done:{},gone:{},cup:{},cups:+store.get("cups",0)||0,hostGone:0};
 const tnParts=(t,r,k)=>r===0?[2*k<t.pl.length?2*k:-1,2*k+1<t.pl.length?2*k+1:-1]:[t.w[r-1][2*k],t.w[r-1][2*k+1]];
@@ -4921,7 +4955,7 @@ function tnClient(){
   if(TN.join&&!f){if(!TN.hostGone)TN.hostGone=Date.now();else if(Date.now()-TN.hostGone>9000){TN.join=null;TN.hostGone=0;TN.rep=null;netPush();toast("The tournament host left, so the tournament has ended.");}return;}
   TN.hostGone=0;if(!f)return;const t=f.t,my=t.pl.findIndex(x=>x.p===me.peer);
   if(my<0){if(!f.own&&t.st!=="open"){TN.join=null;netPush();toast("That tournament started without you.");}return;}
-  if(t.st==="done"){const c=t.w[t.w.length-1][0];if(c===my&&!TN.cup[t.id]){TN.cup[t.id]=1;TN.cups++;store.set("cups",TN.cups);toast("You won the tournament! Trophy added to your cabinet.",7000);Snd.play("win");try{confetti(document.body);}catch(e){}}return;}
+  if(t.st==="done"){const c=t.w[t.w.length-1][0];if(c===my&&!TN.cup[t.id]){TN.cup[t.id]=1;const fp=tnParts(t,t.w.length-1,0),ot=fp[0]===my?fp[1]:fp[0];trophyWin(t,ot>=0&&t.pl[ot]?t.pl[ot].n:"");}return;}
   if(t.st!=="run")return;
   let k=my>>1,r=0,pend=null;
   while(r<t.w.length){const pr=tnParts(t,r,k);if(t.w[r][k]===-1){pend={r,k,opp:pr[0]===my?pr[1]:pr[0]};break;}if(t.w[r][k]!==my)return;k>>=1;r++;}
@@ -4952,7 +4986,7 @@ function tnRender(){
   if(NET.state!=="on"||!me){el.innerHTML="";return;}
   if(!f){
     const open=NET.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.x&&p.presence.x.tn&&p.presence.x.tn.st==="open");
-    el.innerHTML=`<div class="roomrow two"><button class="btn" data-tn="4">Start a 4-player knockout</button><button class="btn" data-tn="8">Start an 8-player knockout</button></div>`+(open.length?'<div class="rows" style="margin-top:10px">'+open.map(p=>{const t=p.presence.x.tn;return `<div class="grow" style="cursor:default"><div class="ava" style="background:#ffcf5a;color:#3a2a00">♛</div><div class="g1"><b>${esc(netName(p))}’s ${t.size}-player knockout</b><small>${t.pl.length} / ${t.size} joined · ${ntcName(t.tc)}</small></div><button class="btn primary" data-tnj="${esc(t.id)}">Join</button></div>`;}).join("")+"</div>":'<p class="muted rk-note" style="margin-top:10px">No open tournaments right now. Start one and it begins as soon as enough players join. It uses the clock you picked above.</p>')+(TN.cups?`<p class="muted rk-note" style="margin-top:8px">Tournaments won: <b class="num">${TN.cups}</b></p>`:"");
+    el.innerHTML=`<div class="roomrow two"><button class="btn" data-tn="4">Start a 4-player knockout</button><button class="btn" data-tn="8">Start an 8-player knockout</button></div>`+(open.length?'<div class="rows" style="margin-top:10px">'+open.map(p=>{const t=p.presence.x.tn;return `<div class="grow" style="cursor:default"><div class="ava" style="background:#ffcf5a;color:#3a2a00">♛</div><div class="g1"><b>${esc(netName(p))}’s ${t.size}-player knockout</b><small>${t.pl.length} / ${t.size} joined · ${ntcName(t.tc)}</small></div><button class="btn primary" data-tnj="${esc(t.id)}">Join</button></div>`;}).join("")+"</div>":'<p class="muted rk-note" style="margin-top:10px">No open tournaments right now. Start one and it begins as soon as enough players join. It uses the clock you picked above.</p>')+(TROPH.length?`<p class="muted rk-note" style="margin-top:8px">Tournaments won: <b class="num">${TROPH.length}</b>. Your trophies are on the Ranks page.</p>`:"");
     return;
   }
   const t=f.t,my=t.pl.findIndex(x=>x.p===me.peer),nm=i=>i>=0&&t.pl[i]?esc(t.pl[i].n):"—";
@@ -5380,7 +5414,6 @@ function buildShell(){
       <button data-go="home">${IC.home}<span>Home</span></button>
       <button data-go="play">${IC.play}<span>Play</span></button>
       <button data-go="online">${IC.globe}<span>Online</span><i class="badge" id="netBadge" hidden></i></button>
-      <button data-go="four">${IC.four}<span>4-Player</span></button>
       <button data-go="puzzles">${IC.bolt}<span>Puzzles</span></button>
       <button data-go="learn">${I('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6M9 11h6"/>')}<span>Learn</span></button>
       <button data-go="ranks">${I('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/>')}<span>Ranks</span></button>
@@ -5400,6 +5433,7 @@ function buildShell(){
       <div class="tb-title" id="tbTitle">Home</div>
       <button class="tb-elo" data-go="ranks" title="Your rank and rating"><span class="tb-rk" id="tbRank"></span><b class="num" id="tbElo"></b><span id="tbRankN">Elo</span></button>
       <button class="tb-br" id="tbBr" data-go="profile" title="Brilliant moves: this game / lifetime" hidden></button>
+      <button class="tb-br tb-cup" id="tbCup" data-go="ranks" title="Tournament trophies you have won" hidden></button>
       <div class="tb-tools"><button class="ghost" id="themeBtn"></button><button class="ghost" id="soundBtn"></button><button class="ghost" id="animBtn"></button><button class="ghost" data-full="1" title="Full screen" aria-label="Full screen">${IC.full}<span>Full screen</span></button><button class="ghost" id="adminBtn"></button></div>
     </header>
     <section class="view" id="v-home">
@@ -5655,7 +5689,7 @@ function wire(){
   if(window.matchMedia)try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(S.ui==="system")applySettings();});}catch(e){}
 }
 function init(){
-  buildShell();brShow();
+  buildShell();brShow();trophyShow();
   const fb=document.createElement("div");fb.id="fullBar";fb.hidden=true;fb.innerHTML=`<button class="btn" id="fbExit">Exit full screen</button><button class="btn" id="fbUndo">Undo</button><button class="btn danger" id="fbResign">Resign</button>`;document.body.appendChild(fb);
   const fab=document.createElement("div");fab.id="fabBox";fab.hidden=true;fab.innerHTML=`<button id="autoFab" class="btn">Auto play: off</button><button id="hintFab" class="btn primary">Best move</button><button id="lockFab" class="btn" aria-label="Lock admin">${IC.lock}Lock</button>`;document.body.appendChild(fab);
   HB=new Board($("#homeBoard"),{canMove:sq=>{const p=HG.c.at(sq);return p!==0&&(p&8)===HG.c.turn();},targets:sq=>targetsFor(HG,sq),options:(f,t)=>optionsFor(HG,f,t),
@@ -5667,7 +5701,7 @@ function init(){
   fInit();
   wire();applySettings();
   homeSync(false);syncBoard(PB,P.game,false);
-  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,QZ,TN,WATCH,LN,LESSONS,BAN,CHAT,chatSend,OX,netOffer,netAnswer,reactSend,MUTE,FXR,FX3D,FXM,Snd,NET,RT,rankFx,rankAfterGame,renderRanks,applySettings};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
+  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,QZ,TN,TROPH,trophyWin,WATCH,LN,LESSONS,BAN,CHAT,chatSend,OX,netOffer,netAnswer,reactSend,MUTE,FXR,FX3D,FXM,Snd,NET,RT,rankFx,rankAfterGame,renderRanks,applySettings};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
   setTimeout(()=>{try{if(S.fx==="movie"&&S.anim){FXR.init();FX3D.init();}}catch(e){}},2500);
   Engine.init();if(S.admin)ASF.load();netInit();setInterval(netWatch,2000);
   setInterval(tick,100);
