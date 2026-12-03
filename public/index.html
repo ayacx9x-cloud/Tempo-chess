@@ -1753,6 +1753,27 @@ body.fabmin #fabBox:not([hidden])~#chatDock{bottom:52px}
 @media (min-width:761px){body:not(.full) #fabBox{flex-wrap:wrap;justify-content:flex-end;max-width:400px}body:not(.full) #fabBox .btn{padding:9px 13px;font-size:13px}
   body:not(.full):not(.fabmin) #fabBox:not([hidden])~#chatDock{bottom:172px}}
 @media (max-aspect-ratio:1/1){body.full #fabBox{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 20px)}body.full #fabBox .btn{padding:5px 7px;font-size:10.5px}}
+
+/* admin tag, passes, Elo boost */
+.adm-tag{display:inline-block;vertical-align:.12em;margin-left:5px;padding:2px 7px;border-radius:6px;background:linear-gradient(135deg,#ff4d4d,#c2182b);color:#fff;font:800 9.5px/1.3 var(--display);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 10px rgba(255,77,77,.45)}
+.pass-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.pass-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 12px;border-radius:14px;border:1px solid var(--hair);background:var(--well)}
+.pass-r.on{border-color:#ffcf4a;background:color-mix(in srgb,#ffcf4a 9%,var(--well))}
+.pass-r b{font:700 14.5px var(--display)}.pass-r small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.boost-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.boost-row .btn{justify-content:center;font-size:16px;padding:14px 8px}
+.tb-boost{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:99px;background:linear-gradient(135deg,#ffcf4a,#ff8a00);color:#2a1700;font:800 13px var(--display);white-space:nowrap;flex:none;box-shadow:0 0 18px rgba(255,170,30,.55);animation:tbpulse 1.4s ease-in-out infinite}
+.tb-boost[hidden]{display:none}.tb-boost span{font:700 13px var(--mono)}
+@media (max-width:760px){.tb-boost{height:36px;padding:0 10px;font-size:12px}}
+
+/* the admin tools open from a tab, as a menu, so they never sit on top of the page */
+body:not(.full) #fabBox{flex-direction:column;flex-wrap:nowrap;align-items:stretch;max-width:210px;width:210px;gap:6px;padding:10px;border-radius:18px;background:var(--surface);border:1px solid color-mix(in srgb,#ffcf4a 45%,var(--line));box-shadow:0 22px 60px rgba(0,0,0,.6)}
+body:not(.full) #fabBox .btn{padding:9px 12px;font-size:13px;justify-content:center;width:100%}
+body.fabmin:not(.full) #fabBox{padding:0;background:none;border:0;box-shadow:none;width:auto!important;max-width:none}
+body.fabmin #fabBox #showFab{opacity:1;padding:9px 14px;font:700 12.5px var(--display);border-color:color-mix(in srgb,#ffcf4a 60%,var(--line));color:#ffd870;background:var(--surface);box-shadow:0 10px 28px rgba(0,0,0,.5);width:auto}
+@media (min-width:761px){body:not(.full):not(.fabmin) #fabBox:not([hidden])~#chatDock{bottom:18px;right:244px}}
+body.fabmin #fabBox:not([hidden])~#chatDock{bottom:66px}
+@media (max-width:760px){body.fabmin #fabBox:not([hidden])~#chatDock{bottom:130px}body:not(.fabmin):not(.full) #fabBox:not([hidden])~#chatDock{display:none}}
+@media (min-aspect-ratio:1/1){body.full.fabmin #fabBox{width:var(--fs)!important;max-width:180px}body.full.fabmin #fabBox #showFab{width:100%;white-space:normal;line-height:1.15;padding:6px 4px;font-size:10.5px;justify-content:center;text-align:center}}
 </style>
 </head>
 <body>
@@ -2284,7 +2305,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,ntc:"none",variant:"std",size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 91 · 2 Dec";
+const BUILD="Build 93 · 3 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==2){S.admin=false;S.fabHide=false;S.av=2;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -2298,6 +2319,14 @@ const myElo=()=>Math.round(RT.r);
 function ratePreview(ro,rdo){return[1,0.5,0].map(s=>Math.round(Math.max(100,glicko(RT.r,RT.rd,ro,rdo,s).r))-myElo());}
 function rateGame(ro,rdo,s){const n=glicko(RT.r,RT.rd,ro,rdo,s),before=myElo();RT.r=Math.max(100,n.r);RT.rd=Math.max(45,n.rd);RT.n++;RT.peak=Math.max(RT.peak,myElo());RT.hist.push(myElo());if(RT.hist.length>200)RT.hist.shift();store.set("rating",RT);return myElo()-before;}
 const signed=n=>(n>0?"+":n<0?"\u2212":"\u00b1")+Math.abs(n);
+// ---------- passes: an admin can hand a single power to a player without making them a full admin ----------
+const PASS=store.get("passes",{});
+const PASSES=[["ann","Announcer","Send announcements to everyone online"],["auto","Auto play","Use Auto play, Auto replay and Best move"],["elo","Elo giver","Give or take Elo, including their own"]];
+const can=k=>!!S.admin||!!PASS[k];
+const anyPower=()=>!!S.admin||PASSES.some(x=>PASS[x[0]]);
+// ---------- Elo boost: an admin can make every rated win pay 2, 5 or 10 times the Elo for five minutes ----------
+const BOOST={m:1,end:0,out:null,seen:{},iv:null};
+const boostOn=()=>BOOST.m>1&&Date.now()<BOOST.end;
 // ---------- ranks: fifteen tiers by rating, with badges, borders, seasons, streak bonuses and board skins ----------
 const RANKS=[["Bronze",0,"#d69a63","#7a4520","p1"],["Silver",600,"#eef1f5","#8a94a3","p2"],["Gold",900,"#ffe07a","#b8860b","p3"],["Platinum",1200,"#c7f5f0","#3f908b","p4"],
   ["Emerald",1500,"#6ff0a6","#0d7a44","gem"],["Diamond",1800,"#a9defF","#2b62d0","gem"],["Master",2100,"#d0a8ff","#6427c4","crown"],["Grandmaster",2300,"#ff9a9a","#ad1c27","crown"],
@@ -2344,10 +2373,12 @@ function rankAfterGame(rec,before,sc){
   seasonRoll();RT.season.n++;if(sc===1)RT.season.w++;RT.season.peak=Math.max(RT.season.peak,myElo());
   const a=rankOf(before),b=rankOf(myElo());
   if(a!==b){RT.ranks.unshift({t:Date.now(),a,b,e:myElo()});if(RT.ranks.length>40)RT.ranks.length=40;}
+  {const gain=myElo()-before;if(boostOn()&&gain>0){const extra=Math.round(gain*(BOOST.m-1));RT.r=Math.min(9999,RT.r+extra);RT.peak=Math.max(RT.peak,myElo());RT.hist[RT.hist.length-1]=myElo();RT.season.peak=Math.max(RT.season.peak,myElo());rec.boost=BOOST.m;rec.boostExtra=myElo()-before-gain;}}
+  const a2=rankOf(myElo());if(a2!==b){if(a!==b)RT.ranks.shift();RT.ranks.unshift({t:Date.now(),a,b:a2,e:myElo()});if(RT.ranks.length>40)RT.ranks.length=40;}
   store.set("rating",RT);
   rec.dr=myElo()-before;rec.ra=myElo();rec.bonus=bonus;rec.streak=RT.streak;
   const sk=SKINS.filter(skinOpen);
-  if(a!==b)rankFxSoon(a,b,sk.length>openBefore?sk[sk.length-1][1]:null);
+  if(a!==a2)rankFxSoon(a,a2,sk.length>openBefore?sk[sk.length-1][1]:null);
 }
 function rankFxSoon(a,b,skin){
   let tries=0;const go=()=>{if(++tries<400&&(document.body.classList.contains("editing")||P.fx)){setTimeout(go,300);return;}rankFx(a,b,skin);};
@@ -2371,7 +2402,7 @@ function rankFx(a,b,skin){
 }
 function lbRows(){
   const rows=BOTS.map(b=>({n:b.name,e:b.elo,k:"bot"}));rows.push({n:S.name||"Guest",e:myElo(),k:"me"});
-  if(typeof NET!=="undefined"&&NET.state==="on")NET.peers.filter(p=>!p.sameTab).forEach(p=>rows.push({n:netName(p),e:netElo(p),k:"on"}));
+  if(typeof NET!=="undefined"&&NET.state==="on")NET.peers.filter(p=>!p.sameTab).forEach(p=>rows.push({n:netName(p),e:netElo(p),k:"on",ad:isAdm(p)}));
   return rows.sort((x,y)=>y.e-x.e||(x.k==="me"?-1:1));
 }
 function renderRanks(){
@@ -2390,7 +2421,7 @@ function renderRanks(){
   </div>
   <div class="rk-cols">
     <div class="card rk-card"><div class="rk-h"><b>Leaderboard</b><span class="muted">You are #${meAt} of ${rows.length}</span></div><p class="muted rk-note">You, the bots, and everyone online right now.</p>
-      <div class="lb" id="lbList">${rows.map((x,n)=>{const ri=rankOf(x.e);return `<div class="lb-r${x.k==="me"?" me":""}"><span class="lb-n num">${n+1}</span>${rankBadge(ri,26)}<span class="lb-name"><b>${esc(x.n)}</b><small>${RANKS[ri][0]}${x.k==="me"?" · you":x.k==="on"?" · online now":" · bot"}</small></span><span class="lb-e num">${x.e}</span></div>`;}).join("")}</div></div>
+      <div class="lb" id="lbList">${rows.map((x,n)=>{const ri=rankOf(x.e);return `<div class="lb-r${x.k==="me"?" me":""}"><span class="lb-n num">${n+1}</span>${rankBadge(ri,26)}<span class="lb-name"><b>${esc(x.n)}${x.ad||(x.k==="me"&&S.admin)?ADM_TAG:""}</b><small>${RANKS[ri][0]}${x.k==="me"?" · you":x.k==="on"?" · online now":" · bot"}</small></span><span class="lb-e num">${x.e}</span></div>`;}).join("")}</div></div>
     <div class="card rk-card"><div class="rk-h"><b>Season</b><span class="muted">${seasonName(se.k)} · ${days} ${days===1?"day":"days"} left</span></div>
       <div class="rk-season"><div>${rankBadge(rankOf(se.peak),54)}</div><div><b>Season best: ${RANKS[rankOf(se.peak)][0]}</b><small class="muted"><span class="num">${se.peak}</span> Elo peak · ${se.n} rated ${se.n===1?"game":"games"} · ${se.w} won</small></div></div>
       <p class="muted rk-note">A season is one calendar month. When it ends, your best rank of the season is kept as a trophy. Your rating carries over.</p>
@@ -2619,7 +2650,7 @@ function optionsFor(g,f,t){return g.c.legalMoves().filter(m=>(m&127)===f&&((m>>7
 const FXV=[0,1,3,3,5,9,0];
 function fxMove(board,info,st,g){
   if(!board||!info||!S.anim||S.fx==="off")return;
-  const el=board.el,cine=S.fx!=="subtle",ed=S.fx==="edit",movie=(S.fx==="movie"||ed)&&!(AUTO.on&&S.admin&&board===PB);let spd=({fast:100,normal:220,slow:420})[S.speed]||220;
+  const el=board.el,cine=S.fx!=="subtle",ed=S.fx==="edit",movie=(S.fx==="movie"||ed)&&!(AUTO.on&&can("auto")&&board===PB);let spd=({fast:100,normal:220,slow:420})[S.speed]||220;
   const a=board.xy(info.from),b=board.xy(info.to),pc=board.pieces.get(info.to);
   const put=(cls,x,y,ms,txt)=>{const d=document.createElement("div");d.className=cls;d.style.left=x*12.5+"%";d.style.top=y*12.5+"%";if(txt)d.textContent=txt;el.appendChild(d);setTimeout(()=>d.remove(),ms);return d;};
   // calm play: the only effect is a glow on the square a piece leaves and the square it lands on
@@ -2981,7 +3012,7 @@ function adminLock(){
 }
 async function adminToggle(){
   if(S.admin){adminLock();return;}
-  else{if(!(await codeDlg()))return;S.admin=true;ASF.load();toast("Admin unlocked. Press Space or the Best move button. Undo is available too.");}
+  else{if(!(await codeDlg()))return;S.admin=true;S.fabHide=true;ASF.load();toast("Admin unlocked. Your tools are in the Admin tools tab at the bottom right. Space shows the best move.",6500);}
   applySettings();if($("#v-prefs").classList.contains("on"))renderPrefs();
   if(P.mode==="game")renderGame();if(FULL.on)fullBar();
 }
@@ -3024,12 +3055,14 @@ function applySettings(){
   boards.forEach(b=>b.refresh());
   store.set("settings",S);
   $("#themeBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9c0-1.7-1.4-3-3-3h-2.200a2 2 0 0 1-1.400-3.400A2 2 0 0 0 13 3z"/><circle cx="7.500" cy="11.500" r="1"/><circle cx="10" cy="7.500" r="1"/><circle cx="8.500" cy="15.500" r="1"/></svg><span>Theme: '+THEMES[S.theme][0]+"</span>";
-  $("#adminBtn").innerHTML=IC.lock+"<span>"+(S.admin?"Lock admin":"Admin")+"</span>";$("#fabBox").hidden=!S.admin;document.body.classList.toggle("fabmin",!!S.fabHide);try{chatRender();if($("#v-online").classList.contains("on")&&NET.state==="on")netRender();}catch(e){}
+  $("#adminBtn").innerHTML=IC.lock+"<span>"+(S.admin?"Lock admin":"Admin")+"</span>";$("#fabBox").hidden=!anyPower();document.body.classList.toggle("fabmin",!!S.fabHide);
+  {const sh=(id,on)=>{const e=$(id);if(e)e.hidden=!on;};sh("#autoFab",can("auto"));sh("#loopFab",can("auto"));sh("#hintFab",can("auto"));sh("#eloFab",can("elo"));sh("#annFab",can("ann"));sh("#boostFab",!!S.admin);sh("#lockFab",!!S.admin);
+   const sf=$("#showFab");if(sf)sf.textContent=(S.admin?"Admin tools":"My passes")+(AUTO.loop?" · auto replay on":AUTO.on?" · auto play on":"");const cn=$("#chipName");if(cn)cn.innerHTML=esc(S.name||"Guest")+(S.admin?' <span class="adm-tag">Admin</span>':"");}try{chatRender();if($("#v-online").classList.contains("on")&&NET.state==="on")netRender();}catch(e){}
   if($("#animBtn"))$("#animBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span>'+(S.anim?"Animations on":"Animations off")+"</span>";
   $("#soundBtn").innerHTML=(S.sound?IC.sound+"<span>Sound on</span>":IC.mute+"<span>Sound off</span>");
   netPush();
   $$(".tb-tools .ghost").forEach(b=>{const t=b.textContent.trim();b.title=t;b.setAttribute("aria-label",t);});if($("#tbElo")){$("#tbElo").textContent=myElo();const ri=rankOf(myElo());if($("#tbRank").dataset.r!==String(ri)){$("#tbRank").dataset.r=ri;$("#tbRank").innerHTML=rankBadge(ri,24);$("#tbRankN").textContent=RANKS[ri][0];}rankRing($("#chipAva"),ri);rankRing($("#profAva"),ri);}
-  $("#chipAva").innerHTML=playerAva();$("#chipName").textContent=S.name||"Guest";
+  $("#chipAva").innerHTML=playerAva();
   const t=totals();$("#chipRec").textContent=`${myElo()} Elo · ${t.w}W ${t.l}L ${t.d}D`;
   root.style.setProperty("--r",S.radius==="sharp"?"5px":S.radius==="soft"?"24px":"14px");
   document.body.dataset.bg=S.bg;document.body.dataset.frame=S.frame;$("#app").classList.toggle("compact",S.rail==="compact");document.body.classList.toggle("noshadow",!S.pshadow);document.body.classList.toggle("movefx",!!S.moveFx);document.body.dataset.pset=S.pieces;
@@ -4461,10 +4494,12 @@ function fullBar(){
 }
 const AUTO={on:false,key:"",loop:false,n:0,w:0,l:0,d:0};
 // auto replay: with auto play on, a finished bot game restarts by itself and the long animations are skipped
-const autoLoop=()=>AUTO.loop&&AUTO.on&&S.admin&&P.mode==="game"&&!P.online&&!P.pvp;
+const autoLoop=()=>AUTO.loop&&AUTO.on&&can("auto")&&P.mode==="game"&&!P.online&&!P.pvp;
 function autoLabel(){const b=$("#autoFab");if(b){b.textContent=AUTO.on?"Auto play: on":"Auto play: off";b.classList.toggle("primary",AUTO.on);}
-  const l=$("#loopFab");if(l){l.textContent=AUTO.loop?"Auto replay: on":"Auto replay: off";l.classList.toggle("primary",AUTO.loop);}}
+  const l=$("#loopFab");if(l){l.textContent=AUTO.loop?"Auto replay: on":"Auto replay: off";l.classList.toggle("primary",AUTO.loop);}
+  const sf=$("#showFab");if(sf)sf.textContent=(S.admin?"Admin tools":"My passes")+(AUTO.loop?" · auto replay on":AUTO.on?" · auto play on":"");}
 function loopToggle(){
+  if(!can("auto"))return;
   AUTO.loop=!AUTO.loop;
   if(!AUTO.loop){autoLabel();toast("Auto replay is off."+(AUTO.n?" Played "+AUTO.n+": "+AUTO.w+" won, "+AUTO.l+" lost, "+AUTO.d+" drawn.":""));return;}
   AUTO.n=AUTO.w=AUTO.l=AUTO.d=0;
@@ -4475,11 +4510,11 @@ function loopToggle(){
   if(P.mode==="game"&&P.over&&!P.online&&!P.pvp)loopNext(300);else if(P.mode==="game")autoStep();
 }
 function loopNext(ms){
-  setTimeout(()=>{if(!AUTO.loop||!AUTO.on||!S.admin||P.mode!=="game"||!P.over||P.fx||P.online||P.pvp||!$("#v-play").classList.contains("on"))return;
+  setTimeout(()=>{if(!AUTO.loop||!AUTO.on||!can("auto")||P.mode!=="game"||!P.over||P.fx||P.online||P.pvp||!$("#v-play").classList.contains("on"))return;
     $$(".rankfx").forEach(x=>x.remove());startGame();},ms);
 }
 function autoStep(){
-  if(!AUTO.on||!S.admin||P.mode!=="game"||P.over||P.fx||P.pvp||P.game.c.turn()!==P.color)return;
+  if(!AUTO.on||!can("auto")||P.mode!=="game"||P.over||P.fx||P.pvp||P.game.c.turn()!==P.color)return;
   if(!$("#v-play").classList.contains("on"))return;
   const key=P.game.c.fen()+P.game.moves.length;if(AUTO.key===key)return;AUTO.key=key;
   P.assisted=true;
@@ -4487,12 +4522,14 @@ function autoStep(){
     setTimeout(()=>{if(!AUTO.on||P.over||P.mode!=="game"||P.pvp||P.game.c.turn()!==P.color||P.game.c.fen()+P.game.moves.length!==key)return;PB.clearSel();playCtl.move(u,false);},40);}});
 }
 function autoToggle(){
+  if(!can("auto"))return;
   AUTO.on=!AUTO.on;AUTO.key="";if(!AUTO.on)AUTO.loop=false;autoLabel();
   if(!AUTO.on){H.id++;ASF.stop();toast("Auto play is off.");return;}
   toast(P.mode==="game"&&P.pvp&&!P.over?"Auto play does not run in same-screen friend games.":P.online&&P.mode==="game"&&!P.over?"Auto play is on. It plays your moves, and the result counts for your rating.":"Auto play is on. It plays your moves, and bot games count for your rating.");
   autoStep();
 }
 function adminKey(){
+  if(!can("auto"))return;
   let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v="home";
   if(v==="play"){
     if(P.mode!=="game"||P.over){toast("Admin: start a game first.");return;}
@@ -4525,7 +4562,7 @@ function requestBot(prev){
   const bk=P.variant==="960"?null:bookMove(g,bot);if(bk){deliver(bk,null);return;}
   const er=bot.err,roll=g.moves.length<6?1:Math.random(),force=roll<er[1]?"blunder":roll<er[0]+er[1]?"mistake":null;
   if(Math.random()<0.15)target*=1.6;
-  if(AUTO.on&&S.admin)target=Math.min(target,160);
+  if(AUTO.on&&can("auto"))target=Math.min(target,160);
   Engine.go({moves:g.moves.slice(),fen:g.start||null,bot,force,time:Math.max(120,target*0.8)},(u,score)=>deliver(u,score,force),(depth,mv)=>{
     if(tok!==P.token)return;
     if(depth>=4){if(first&&mv!==first&&!changed){changed=true;say(bot.lines.better);}first=mv;}
@@ -4572,7 +4609,7 @@ function finish(result,reason){
   if(P.online){netResult(result,reason);tnReport(result);}
   renderGame();
   const card=document.createElement("div");card.id="resultCard";card.className="card result";
-  card.innerHTML=`<button class="x" aria-label="Close" data-a="close">×</button><h3>${esc(title)}</h3><p>${esc(why)} · ${Math.ceil(P.game.moves.length/2)} moves${recorded?"":" · not recorded"}</p>${recorded?(P.rec.unrated?`<div class="rdelta flat">Unrated: ${esc(P.rec.unrated)}</div>`:`<div class="rdelta ${P.rec.dr>0?"up":P.rec.dr<0?"down":"flat"}"><b class="num">${P.rec.ra}</b><span class="num">${signed(P.rec.dr)}</span><small>${rankBadge(rankOf(P.rec.ra),18)} ${RANKS[rankOf(P.rec.ra)][0]}</small></div>${P.rec.bonus?`<div class="rbonus">Win streak \u00d7${P.rec.streak} · +${P.rec.bonus} bonus Elo included</div>`:""}`):""}<div class="row">${P.online?'<button class="btn primary" data-a="lobby">Back to online lobby</button>':'<button class="btn primary" data-a="rematch">Rematch</button>'}${recorded?'<button class="btn" data-a="review">Review game</button>':""}${P.online?"":'<button class="btn" data-a="setup">Choose opponent</button>'}</div>`;
+  card.innerHTML=`<button class="x" aria-label="Close" data-a="close">×</button><h3>${esc(title)}</h3><p>${esc(why)} · ${Math.ceil(P.game.moves.length/2)} moves${recorded?"":" · not recorded"}</p>${recorded?(P.rec.unrated?`<div class="rdelta flat">Unrated: ${esc(P.rec.unrated)}</div>`:`<div class="rdelta ${P.rec.dr>0?"up":P.rec.dr<0?"down":"flat"}"><b class="num">${P.rec.ra}</b><span class="num">${signed(P.rec.dr)}</span><small>${rankBadge(rankOf(P.rec.ra),18)} ${RANKS[rankOf(P.rec.ra)][0]}</small></div>${P.rec.boost?`<div class="rbonus">${P.rec.boost}\u00d7 Elo boost · +${P.rec.boostExtra} extra Elo included</div>`:""}${P.rec.bonus?`<div class="rbonus">Win streak \u00d7${P.rec.streak} · +${P.rec.bonus} bonus Elo included</div>`:""}`):""}<div class="row">${P.online?'<button class="btn primary" data-a="lobby">Back to online lobby</button>':'<button class="btn primary" data-a="rematch">Rematch</button>'}${recorded?'<button class="btn" data-a="review">Review game</button>':""}${P.online?"":'<button class="btn" data-a="setup">Choose opponent</button>'}</div>`;
   card.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;endAction(b.dataset.a);});
   $("#bwrap").appendChild(card);
   if(autoLoop()){const oc=P.rec&&P.rec.outcome;AUTO.n++;if(oc==="win")AUTO.w++;else if(oc==="loss")AUTO.l++;else AUTO.d++;
@@ -4966,17 +5003,17 @@ const GIFT={out:null,seen:store.get("gifts",[]),timer:0};
 function eloDlg(name){
   return new Promise(res=>{
     const m=document.createElement("div");m.className="modal";
-    m.innerHTML=`<form class="card" role="dialog" aria-modal="true"><h3>Give Elo to ${esc(name)}</h3><p>Type how much Elo to add. Use a minus sign to take Elo away, for example -150.</p><input id="eloAmt" class="txt" type="number" step="1" min="-5000" max="5000" placeholder="Amount, for example 200" aria-label="Elo amount"><div class="muted" id="eloErr" style="min-height:1.5em;margin:6px 0 10px;color:var(--danger);font-size:13.5px"></div><div class="row"><button type="button" class="btn" data-a="0">Cancel</button><button type="submit" class="btn primary">Give Elo</button></div></form>`;
+    m.innerHTML=`<form class="card" role="dialog" aria-modal="true"><h3>Give Elo to ${esc(name)}</h3><p>Type how much Elo to add. Use a minus sign to take Elo away, for example -150.</p><input id="eloAmt" class="txt" type="number" step="1" min="-9999" max="9999" placeholder="Amount, for example 200" aria-label="Elo amount"><div class="muted" id="eloErr" style="min-height:1.5em;margin:6px 0 10px;color:var(--danger);font-size:13.5px"></div><div class="row"><button type="button" class="btn" data-a="0">Cancel</button><button type="submit" class="btn primary">Give Elo</button></div></form>`;
     const close=v=>{m.remove();document.removeEventListener("keydown",key);res(v);};
     const key=e=>{if(e.key==="Escape")close(null);};
     m.addEventListener("click",e=>{if(e.target===m||e.target.closest('[data-a="0"]'))close(null);});
     m.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const v=Math.round(+m.querySelector("#eloAmt").value);
-      if(!v||!isFinite(v)||Math.abs(v)>5000){m.querySelector("#eloErr").textContent="Enter a whole number between -5000 and 5000, not zero.";return;}close(v);});
+      if(!v||!isFinite(v)||Math.abs(v)>9999){m.querySelector("#eloErr").textContent="Enter a whole number between -9999 and 9999, not zero.";return;}close(v);});
     document.addEventListener("keydown",key);document.body.appendChild(m);m.querySelector("#eloAmt").focus();
   });
 }
 function eloApply(amt,from){
-  const before=myElo();RT.r=Math.max(1,Math.min(4000,RT.r+amt));const now=myElo();RT.peak=Math.max(RT.peak,now);RT.hist.push(now);if(RT.hist.length>200)RT.hist.shift();
+  const before=myElo();RT.r=Math.max(1,Math.min(9999,RT.r+amt));const now=myElo();RT.peak=Math.max(RT.peak,now);RT.hist.push(now);if(RT.hist.length>200)RT.hist.shift();
   seasonRoll();RT.season.peak=Math.max(RT.season.peak,now);
   const openBefore=SKINS.filter(sk=>rankOf(Math.max(before,RT.peak-0))>=sk[4]).length,a=rankOf(before),b=rankOf(now);
   if(a!==b){RT.ranks.unshift({t:Date.now(),a,b,e:now});if(RT.ranks.length>40)RT.ranks.length=40;}
@@ -4986,7 +5023,7 @@ function eloApply(amt,from){
   if($("#v-ranks").classList.contains("on"))renderRanks();if($("#v-home").classList.contains("on"))renderHome();if($("#v-online").classList.contains("on")&&NET.state==="on")netRender();
 }
 async function eloGive(p){
-  if(!S.admin)return;const self=!p,amt=await eloDlg(self?"yourself":netName(p));if(amt==null||!S.admin)return;
+  if(!can("elo"))return;const self=!p,amt=await eloDlg(self?"yourself":netName(p));if(amt==null||!can("elo"))return;
   if(self){eloApply(amt,false);return;}
   if(!NET.peers.some(x=>x.peer===p.peer)){toast("That player has left.");return;}
   GIFT.out={p:p.peer,a:amt,t:Date.now()};netPush();toast((amt>0?"Gave ":"Took ")+Math.abs(amt)+" Elo "+(amt>0?"to ":"from ")+netName(p)+".");
@@ -4997,7 +5034,69 @@ function giftCheck(){
   for(const p of BAN.all){
     if(p.sameTab)continue;const g=p.presence&&p.presence.x&&p.presence.x.gift;if(!g||g.p!==me.peer||typeof g.t!=="number"||typeof g.a!=="number")continue;
     const k=p.peer+":"+g.t;if(GIFT.seen.indexOf(k)>=0)continue;GIFT.seen.push(k);if(GIFT.seen.length>60)GIFT.seen.shift();store.set("gifts",GIFT.seen);
-    const amt=Math.max(-5000,Math.min(5000,Math.round(g.a)));if(amt)eloApply(amt,true);
+    const amt=Math.max(-9999,Math.min(9999,Math.round(g.a)));if(amt)eloApply(amt,true);
+  }
+}
+const isAdm=p=>!!(p&&p.presence&&p.presence.x&&p.presence.x.ad);
+const ADM_TAG=' <span class="adm-tag">Admin</span>';
+const peerPasses=p=>{const v=p&&p.presence&&p.presence.x&&p.presence.x.ps;return typeof v==="string"?v.split(",").filter(k=>PASSES.some(x=>x[0]===k)):[];};
+const PASSOUT=[];
+function passSend(p,k,on){
+  if(!S.admin||!p)return;PASSOUT.push({p:p.peer,k,on:on?1:0,t:Date.now()+PASSOUT.length});while(PASSOUT.length>8)PASSOUT.shift();netPush();
+  const nm=PASSES.find(x=>x[0]===k)[1];toast((on?"Gave the "+nm+" pass to ":"Took the "+nm+" pass from ")+netName(p)+".");
+  setTimeout(()=>{const cut=Date.now()-25000;for(let i=PASSOUT.length-1;i>=0;i--)if(PASSOUT[i].t<cut)PASSOUT.splice(i,1);netPush();},26000);
+}
+function passDlg(p){
+  if(!S.admin||!p)return;const m=document.createElement("div");m.className="modal";const local={};peerPasses(p).forEach(k=>local[k]=1);
+  const draw=()=>{m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h3>Passes for ${esc(netName(p))}</h3><p>A pass gives one admin power without the admin code. You can take it back at any time.</p><div class="pass-list">${PASSES.map(x=>`<div class="pass-r${local[x[0]]?" on":""}"><div><b>${x[1]}</b><small>${x[2]}</small></div><button class="btn${local[x[0]]?"":" primary"}" data-pk="${x[0]}">${local[x[0]]?"Take away":"Give"}</button></div>`).join("")}</div><div class="row" style="margin-top:14px"><button type="button" class="btn" data-a="0">Done</button></div></div>`;};
+  draw();const close=()=>{m.remove();document.removeEventListener("keydown",key);};const key=e=>{if(e.key==="Escape")close();};
+  m.addEventListener("click",e=>{if(e.target===m||e.target.closest('[data-a="0"]')){close();return;}const b=e.target.closest("[data-pk]");if(!b)return;const k=b.dataset.pk;
+    if(!NET.peers.some(x=>x.peer===p.peer)){toast("That player has left.");close();return;}local[k]=local[k]?0:1;passSend(p,k,local[k]);draw();});
+  document.addEventListener("keydown",key);document.body.appendChild(m);
+}
+function passCheck(){
+  const me=netMe();if(!me)return;
+  for(const p of BAN.all){
+    if(p.sameTab)continue;const list=p.presence&&p.presence.x&&p.presence.x.pass;if(!Array.isArray(list))continue;
+    for(const g of list){if(!g||g.p!==me.peer||typeof g.t!=="number"||!PASSES.some(x=>x[0]===g.k))continue;
+      const k="ps:"+p.peer+":"+g.t;if(GIFT.seen.indexOf(k)>=0)continue;GIFT.seen.push(k);if(GIFT.seen.length>60)GIFT.seen.shift();store.set("gifts",GIFT.seen);
+      const def=PASSES.find(x=>x[0]===g.k),had=!!PASS[g.k];if(g.on)PASS[g.k]=1;else delete PASS[g.k];store.set("passes",PASS);
+      if(!g.on&&g.k==="auto"&&!S.admin){AUTO.on=false;AUTO.loop=false;autoLabel();}
+      if(g.on&&g.k==="auto")try{ASF.load();}catch(e){}
+      if(!!g.on!==had)toast(g.on?"An admin gave you the "+def[1]+" pass. Open the My passes tab at the bottom right to use it.":"An admin took away your "+def[1]+" pass.",7000);
+      if(g.on&&!had&&!S.admin){S.fabHide=true;store.set("settings",S);}
+      applySettings();netPush();if(g.on)Snd.play("win");
+    }
+  }
+}
+function boostChip(){
+  const el=$("#tbBoost");if(!el)return;const on=boostOn();el.hidden=!on;
+  if(on){const s=Math.ceil((BOOST.end-Date.now())/1000);el.innerHTML="<b>"+BOOST.m+"\u00d7 Elo</b><span class='num'>"+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+"</span>";}
+  else if(BOOST.m>1){BOOST.m=1;clearInterval(BOOST.iv);BOOST.iv=null;toast("The Elo boost has ended.",4500);}
+}
+function boostApply(m,ms,from){
+  if(m<=1){if(boostOn()){BOOST.end=0;boostChip();}return;}
+  BOOST.m=m;BOOST.end=Date.now()+ms;clearInterval(BOOST.iv);BOOST.iv=setInterval(boostChip,500);boostChip();
+  annShow(m+"\u00d7 Elo for the next "+Math.max(1,Math.round(ms/60000))+" minutes! Every rated win pays "+m+" times the Elo.",from);
+}
+function boostStart(m){
+  if(!S.admin)return;if(!netMe()||!NET.room){toast("Connect to the online lobby first. The boost goes to players who are online.");return;}
+  BOOST.out={m,t:Date.now()};netPush();boostApply(m,300000,"you");
+  if(m>1)setTimeout(()=>{if(BOOST.out&&BOOST.out.m===m&&Date.now()-BOOST.out.t>=299000){BOOST.out=null;netPush();}},301000);else{toast("Elo boost stopped.");setTimeout(()=>{if(BOOST.out&&BOOST.out.m<=1){BOOST.out=null;netPush();}},25000);}
+}
+function boostDlg(){
+  if(!S.admin)return;const m=document.createElement("div");m.className="modal";
+  m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h3>Elo boost</h3><p>For five minutes, every rated win pays more Elo for everyone who is online. Losses stay the same.</p><div class="boost-row"><button class="btn primary" data-bm="2">2\u00d7 Elo</button><button class="btn primary" data-bm="5">5\u00d7 Elo</button><button class="btn primary" data-bm="10">10\u00d7 Elo</button></div><div class="row" style="margin-top:14px"><button type="button" class="btn" data-a="0">Cancel</button>${boostOn()?'<button type="button" class="btn" data-bm="1">Stop the boost now</button>':""}</div></div>`;
+  const close=()=>{m.remove();document.removeEventListener("keydown",key);};const key=e=>{if(e.key==="Escape")close();};
+  m.addEventListener("click",e=>{if(e.target===m||e.target.closest('[data-a="0"]')){close();return;}const b=e.target.closest("[data-bm]");if(b){close();boostStart(+b.dataset.bm);}});
+  document.addEventListener("keydown",key);document.body.appendChild(m);
+}
+function boostCheck(){
+  for(const p of BAN.all){
+    if(p.sameTab)continue;const bo=p.presence&&p.presence.x&&p.presence.x.boost;if(!bo||typeof bo.t!=="number"||[1,2,5,10].indexOf(bo.m)<0)continue;
+    const k=p.peer+":"+bo.t;if(BOOST.seen[k])continue;BOOST.seen[k]=1;
+    if(bo.m<=1){if(boostOn()){BOOST.end=0;boostChip();}continue;}
+    const left=Math.min(300000,300000-(Date.now()-bo.t));if(left>4000)boostApply(bo.m,left,netName(p));
   }
 }
 // admin announcements: whatever the admin types appears on every player's screen
@@ -5015,14 +5114,13 @@ function annDlg(){
   });
 }
 function annShow(text,from){
-  let el=$("#annBar");if(!el){el=document.createElement("div");el.id="annBar";el.setAttribute("role","alert");document.body.appendChild(el);el.addEventListener("click",()=>{el.classList.add("out");setTimeout(()=>el.remove(),350);});}
-  el.classList.remove("out");el.innerHTML=`<i>${I('<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>')}</i><div><small>Announcement${from?" from "+esc(from):""}</small><p>${esc(text)}</p></div><button type="button" aria-label="Dismiss">\u00d7</button>`;
-  el.style.animation="none";void el.offsetWidth;el.style.animation="";
+  $$("#annBar").forEach(x=>x.remove());const el=document.createElement("div");el.id="annBar";el.setAttribute("role","alert");document.body.appendChild(el);el.addEventListener("click",()=>{el.classList.add("out");setTimeout(()=>el.remove(),350);});
+  el.innerHTML=`<i>${I('<path d="M4 10v4h3l6 4V6l-6 4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>')}</i><div><small>Announcement${from?" from "+esc(from):""}</small><p>${esc(text)}</p></div><button type="button" aria-label="Dismiss">\u00d7</button>`;
   Snd.play("check");clearTimeout(ANN.hide);ANN.hide=setTimeout(()=>{if(el.isConnected){el.classList.add("out");setTimeout(()=>el.remove(),350);}},Math.max(9000,Math.min(20000,5000+text.length*70)));
 }
 async function annSend(){
-  if(!S.admin)return;if(!netMe()||!NET.room){toast("Connect to the online lobby first. Announcements go to players who are online.");return;}
-  const text=await annDlg();if(!text||!S.admin)return;
+  if(!can("ann"))return;if(!netMe()||!NET.room){toast("Connect to the online lobby first. Announcements go to players who are online.");return;}
+  const text=await annDlg();if(!text||!can("ann"))return;
   ANN.out={t:Date.now(),x:text};netPush();annShow(text,"you");
   const n=NET.peers.filter(p=>!p.sameTab).length;toast("Announcement sent to "+n+(n===1?" player.":" players."));
   clearTimeout(ANN.timer);ANN.timer=setTimeout(()=>{ANN.out=null;netPush();},25000);
@@ -5231,7 +5329,7 @@ function chatSend(text,game){
   const now=Date.now();if(now-CHAT.last<500)return false;CHAT.last=now;
   const m={t:now,x:text};if(game==="sp"){if(!WATCH.gid)return false;m.sp=WATCH.gid;}else if(game){if(!P.online)return false;m.to=P.online.peer;m.g=P.online.gid;}
   CHAT.mine.push(m);if(CHAT.mine.length>8)CHAT.mine.shift();CHAT.seen[me.peer+now]=1;
-  (game==="sp"?CHAT.watch:game?CHAT.game:CHAT.lobby).push({t:now,x:text,n:S.name||"Guest",e:myElo(),me:1});
+  (game==="sp"?CHAT.watch:game?CHAT.game:CHAT.lobby).push({t:now,x:text,n:S.name||"Guest",e:myElo(),me:1,ad:!!S.admin});
   netPush();chatRender(true);return true;
 }
 function chatTake(){
@@ -5249,7 +5347,7 @@ function chatTake(){
       if(m.sp&&m.sp!==WATCH.gid)continue;
       const k=p.peer+m.t;if(CHAT.seen[k])continue;CHAT.seen[k]=1;if(now-m.t>30*60000)continue;
       const mcx=MOD.clean(m.x.replace(/\s+/g," ").slice(0,160));if(mcx.all)continue;
-      const row={t:m.t,x:mcx.text,n:netName(p),e:netElo(p),p:p.peer};got=true;
+      const row={t:m.t,x:mcx.text,n:netName(p),e:netElo(p),p:p.peer,ad:isAdm(p)};got=true;
       if(m.sp){CHAT.watch.push(row);continue;}
       if(m.to){CHAT.game.push(row);if(mutedRow(row))continue;if(S.chat!==false){sayBubble(row);if(CHAT.ready)dockNew("game",row);}}
       else{CHAT.lobby.push(row);if(CHAT.ready&&now-m.t<120000)dockNew("lobby",row);}
@@ -5288,7 +5386,7 @@ function dockUi(){
 }
 function chatRender(mine){
   const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
-  const rows=a=>a.filter(m=>m.me||!mutedRow(m)).map(m=>`<div class="cm${m.me?" me":""}"><b>${esc(m.me?"You":m.n)}</b><span>${esc(m.x)}</span><time>${hm(m.t)}</time></div>`).join("");
+  const rows=a=>a.filter(m=>m.me||!mutedRow(m)).map(m=>`<div class="cm${m.me?" me":""}"><b>${esc(m.me?"You":m.n)}${m.ad?ADM_TAG:""}</b><span>${esc(m.x)}</span><time>${hm(m.t)}</time></div>`).join("");
   const fill=(el,a,empty)=>{if(!el)return;const stick=mine||el.scrollHeight-el.scrollTop-el.clientHeight<60;el.innerHTML=a.some(m=>m.me||!mutedRow(m))?rows(a):`<p class="cm-empty">${empty}</p>`;if(stick)el.scrollTop=el.scrollHeight;};
   $$(".chat-clr").forEach(b=>{b.hidden=!S.admin;});
   const g=$("#gChat");if(g){const on=!!P.online&&P.mode==="game"&&S.chat!==false;g.hidden=!on;if(on){$("#gcIn").placeholder="Message "+P.online.name;const op=NET.peers.find(x=>x.peer===P.online.peer),mb=$("#gcMute");mb.hidden=!op;if(op)mb.textContent=mutedPeer(op)?"Unmute "+P.online.name:"Mute "+P.online.name;fill($("#gChatList"),CHAT.game,"Say hello to "+esc(P.online.name)+". Only the two of you see this chat.");}}
@@ -5299,7 +5397,7 @@ function chatRender(mine){
 function netPush(){
   if(!NET.room)return;
   if(BAN.me){NET.room.presence({name:(MOD.name(S.name||"")||"Guest").slice(0,18),elo:myElo(),inv:null,acc:null,dec:null,g:NET.pub.g&&NET.pub.g.res?NET.pub.g:null,rm:null,ch:null,clr:null,x:{d:DID,bn:1}}).catch(()=>{});return;}
-  const b=NET.pub;NET.room.presence({name:(MOD.name(S.name||"")||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine,clr:CHAT.clr,x:{d:DID,w:WATCH.gid||null,tn:TN.mine,tj:TN.join,tr:TN.rep,ban:S.admin&&BAN.list.length?BAN.list.map(q=>q.d):null,ub:S.admin&&BAN.ub.length?BAN.ub:null,kick:S.admin?BAN.kick:null,gift:S.admin?GIFT.out:null,ann:S.admin?ANN.out:null}}).catch(()=>{});
+  const b=NET.pub;NET.room.presence({name:(MOD.name(S.name||"")||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine,clr:CHAT.clr,x:{d:DID,w:WATCH.gid||null,tn:TN.mine,tj:TN.join,tr:TN.rep,ban:S.admin&&BAN.list.length?BAN.list.map(q=>q.d):null,ub:S.admin&&BAN.ub.length?BAN.ub:null,kick:S.admin?BAN.kick:null,gift:can("elo")?GIFT.out:null,ann:can("ann")?ANN.out:null,ad:S.admin?1:null,ps:PASSES.filter(q=>PASS[q[0]]).map(q=>q[0]).join(",")||null,pass:S.admin&&PASSOUT.length?PASSOUT:null,boost:S.admin?BOOST.out:null}}).catch(()=>{});
 }
 // When the site runs on its own server (not inside Claude) the lobby comes from that server: one event stream in, small presence posts out.
 const LOBBY="https://tempo-chess-8m6g.onrender.com/";
@@ -5438,10 +5536,10 @@ function chalBar(){
   if(!el){el=document.createElement("div");el.id="chalBar";el.setAttribute("role","alertdialog");document.body.appendChild(el);
     el.addEventListener("click",e=>{const x=e.target.closest("[data-net]");if(x){netAct(x.dataset.net,x.dataset.peer);chalBar();}});}
   const k=from.peer+from.presence.inv.t;if(el.dataset.k===k)return;el.dataset.k=k;
-  el.innerHTML=`<div class="ava" style="background:#f0a04b;color:#3a2206">${esc(netName(from).charAt(0).toUpperCase())}</div><div class="cb-t"><b>${esc(netName(from))} ${rankBadge(rankOf(netElo(from)),18)} <span class="elo num">${netElo(from)}</span> ${from.presence.inv.re?"wants a rematch":"challenges you"}</b><small>${from.presence.inv.re?"Rematch · ":""}You would play ${from.presence.inv.c?"White":"Black"} · ${ntcName(from.presence.inv.tc)}</small></div><button class="btn primary" data-net="accept" data-peer="${esc(from.peer)}">Accept</button><button class="btn" data-net="decline" data-peer="${esc(from.peer)}">Decline</button>`;
+  el.innerHTML=`<div class="ava" style="background:#f0a04b;color:#3a2206">${esc(netName(from).charAt(0).toUpperCase())}</div><div class="cb-t"><b>${esc(netName(from))}${isAdm(from)?ADM_TAG:""} ${rankBadge(rankOf(netElo(from)),18)} <span class="elo num">${netElo(from)}</span> ${from.presence.inv.re?"wants a rematch":"challenges you"}</b><small>${from.presence.inv.re?"Rematch · ":""}You would play ${from.presence.inv.c?"White":"Black"} · ${ntcName(from.presence.inv.tc)}</small></div><button class="btn primary" data-net="accept" data-peer="${esc(from.peer)}">Accept</button><button class="btn" data-net="decline" data-peer="${esc(from.peer)}">Decline</button>`;
 }
 function netSync(){
-  try{modCheck();giftCheck();annCheck();}catch(e){}
+  try{modCheck();giftCheck();annCheck();passCheck();boostCheck();}catch(e){}
   if(BAN.me){if($("#v-online").classList.contains("on"))netRender();const cb=$("#chalBar");if(cb)cb.remove();return;}
   setTimeout(chalBar,0);setTimeout(chatTake,0);
   const me=netMe();
@@ -5512,6 +5610,8 @@ async function netAct(act,peer){
   if(act==="elo"){const gp=NET.peers.find(x=>x.peer===peer);if(gp)eloGive(gp);return;}
   if(act==="eloself"){eloGive(null);return;}
   if(act==="announce"){annSend();return;}
+  if(act==="boost"){boostDlg();return;}
+  if(act==="passes"){passDlg(NET.peers.find(x=>x.peer===peer));return;}
   if(act==="retry"){if(NET.state==="none")netInit();return;}
   if(!me||!NET.room)return;
   if(act==="cancel"){b.inv=null;netPush();netRender();return;}
@@ -5552,7 +5652,7 @@ function netList(){
     else if(mine){st="Challenge sent. Waiting for an answer.";btn=`<button class="btn" data-net="cancel" data-peer="${esc(p.peer)}">Cancel</button>`;}
     else if(inGame){st="In a game";btn="";}
     else if(P.online&&!P.over){btn="";}
-    return `<div class="grow" style="cursor:default"><div class="ava" style="background:#f0a04b;color:#3a2206">${esc(n.charAt(0).toUpperCase())}</div><div class="g1"><b>${esc(n)} ${rankBadge(rankOf(netElo(p)),18)} <span class="elo num">${netElo(p)}</span>${p.isMe?' <span class="muted">(your other tab)</span>':""}</b><small>${st}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn}<button class="btn ghost-mute" data-net="mute" data-peer="${esc(p.peer)}" title="${mutedPeer(p)?"Show this player's chat again":"Hide this player's chat for you"}">${mutedPeer(p)?"Unmute":"Mute"}</button>${S.admin?`${pr.g&&!pr.g.res?`<button class="btn mod" data-net="kick" data-peer="${esc(p.peer)}" title="End this player's game. Their opponent wins.">Kick from game</button>`:""}<button class="btn mod" data-net="ban" data-peer="${esc(p.peer)}" title="Ban this player's device from online play">Ban</button><button class="btn mod gold" data-net="elo" data-peer="${esc(p.peer)}" title="Give or take Elo">Give Elo</button>`:""}</div></div>`;
+    return `<div class="grow" style="cursor:default"><div class="ava" style="background:#f0a04b;color:#3a2206">${esc(n.charAt(0).toUpperCase())}</div><div class="g1"><b>${esc(n)}${isAdm(p)?ADM_TAG:""} ${rankBadge(rankOf(netElo(p)),18)} <span class="elo num">${netElo(p)}</span>${p.isMe?' <span class="muted">(your other tab)</span>':""}</b><small>${st}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn}<button class="btn ghost-mute" data-net="mute" data-peer="${esc(p.peer)}" title="${mutedPeer(p)?"Show this player's chat again":"Hide this player's chat for you"}">${mutedPeer(p)?"Unmute":"Mute"}</button>${S.admin?`${pr.g&&!pr.g.res?`<button class="btn mod" data-net="kick" data-peer="${esc(p.peer)}" title="End this player's game. Their opponent wins.">Kick from game</button>`:""}<button class="btn mod" data-net="ban" data-peer="${esc(p.peer)}" title="Ban this player's device from online play">Ban</button><button class="btn mod gold" data-net="passes" data-peer="${esc(p.peer)}" title="Give or take passes">Passes${peerPasses(p).length?" ("+peerPasses(p).length+")":""}</button>`:""}${can("elo")?`<button class="btn mod gold" data-net="elo" data-peer="${esc(p.peer)}" title="Give or take Elo">Give Elo</button>`:""}</div></div>`;
   }).join("")+"</div>";
 }
 function netRender(){
@@ -5565,7 +5665,7 @@ function netRender(){
     el.innerHTML=`<div class="card lobby-me"><div class="field"><label for="netName">Your name in the lobby</label><input id="netName" class="txt" maxlength="18" placeholder="Type your name" autocomplete="off" spellcheck="false"></div><div class="field"><span>You play</span><div class="seg" id="netColor"></div></div><div class="field"><span>Clock for games you start</span><div class="seg wrap" id="netTc"></div></div><div id="netMeLine"></div></div>
 <div class="card lobby-card"><div class="lobby-h"><b><i class="livedot"></i>Players online</b><span class="muted num" id="netCount"></span></div><div class="field" id="netSearchBox" hidden><input id="netSearch" class="txt" style="font-weight:400" placeholder="Search by name" autocomplete="off" aria-label="Search players by name"></div><div id="netList"></div></div>
 <div class="card lobby-card chat-hero" id="lobChatCard"><div class="lobby-h"><b><i class="livedot"></i>Lobby chat</b><span class="muted">Talk to everyone who is online</span><button type="button" class="chat-clr" hidden>Delete all chats for everyone</button></div><div class="gc-list lob" id="lobChat" aria-live="polite"></div><form class="gc-form" id="lobForm"><input id="lobIn" class="txt" maxlength="160" placeholder="Type a message and press Enter" autocomplete="off" aria-label="Lobby message"><button class="btn primary" type="submit">Send</button></form></div>
-<div class="card lobby-card" id="netBanCard" hidden><div class="lobby-h"><b>Admin tools</b><span class="muted">Admin only</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn mod gold" data-net="announce">Make an announcement</button><button class="btn mod gold" data-net="eloself">Give myself Elo</button></div><div class="lobby-h" style="margin-top:6px"><b>Banned players</b></div><div id="netBans"></div></div>
+<div class="card lobby-card" id="netBanCard" hidden><div class="lobby-h"><b>Admin tools</b><span class="muted">Admin only</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn mod gold" data-net="announce">Make an announcement</button><button class="btn mod gold" data-net="boost">Elo boost: 2\u00d7, 5\u00d7 or 10\u00d7</button><button class="btn mod gold" data-net="eloself">Give myself Elo</button></div><div class="lobby-h" style="margin-top:6px"><b>Banned players</b></div><div id="netBans"></div></div>
 <div class="card lobby-card" id="netLiveCard" hidden><div class="lobby-h"><b><i class="livedot"></i>Live games</b><span class="muted">Watch a game in progress</span></div><div id="netLive"></div></div>
 <div class="card lobby-card"><div class="lobby-h"><b>Tournaments</b><span class="muted">Knockout · winner takes the trophy</span></div><div id="netTour"></div></div>
 <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:14px"><div class="roomhead"><b>Rooms</b><span class="muted">Create a room and share its code, or join a friend’s room.</span></div><div class="roomrow"><input id="netCode" class="txt" maxlength="6" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button class="btn primary" data-net="joinroom">Join</button></div><div class="roomrow two"><button class="btn" data-net="mkroom">Create open room</button><button class="btn" data-net="mkpriv">Create private room</button></div><div id="netRoom"></div></div>`;
@@ -5680,6 +5780,7 @@ function buildShell(){
     <header class="topbar">
       <button class="tb-brand" data-go="home" aria-label="Home">${LOGO}</button>
       <div class="tb-title" id="tbTitle">Home</div>
+      <span class="tb-boost" id="tbBoost" hidden title="Elo boost: rated wins pay more"></span>
       <button class="tb-elo" data-go="ranks" title="Your rank and rating"><span class="tb-rk" id="tbRank"></span><b class="num" id="tbElo"></b><span id="tbRankN">Elo</span></button>
       <button class="tb-br" id="tbBr" data-go="profile" title="Brilliant moves: this game / lifetime" hidden></button>
       <button class="tb-br tb-cup" id="tbCup" data-go="ranks" title="Tournament trophies you have won" hidden></button>
@@ -5885,10 +5986,12 @@ function wire(){
   $("#fbExit").onclick=()=>setFull(false);$("#fbUndo").onclick=()=>undo();$("#fbResign").onclick=()=>$("#resignBtn").click();
   const fsch=()=>{const el=document.fullscreenElement||document.webkitFullscreenElement;if(el)FULL.native=true;else if(FULL.on&&FULL.native)setFull(false);};
   document.addEventListener("fullscreenchange",fsch);document.addEventListener("webkitfullscreenchange",fsch);
-  $("#adminBtn").onclick=adminToggle;$("#hintFab").onclick=e=>{e.currentTarget.blur();adminKey();};$("#lockFab").onclick=adminLock;$("#autoFab").onclick=e=>{e.currentTarget.blur();autoToggle();};$("#loopFab").onclick=e=>{e.currentTarget.blur();loopToggle();};$("#eloFab").onclick=e=>{e.currentTarget.blur();eloGive(null);};$("#annFab").onclick=e=>{e.currentTarget.blur();annSend();};
+  $("#adminBtn").onclick=adminToggle;$("#hintFab").onclick=e=>{e.currentTarget.blur();adminKey();};$("#lockFab").onclick=adminLock;$("#autoFab").onclick=e=>{e.currentTarget.blur();autoToggle();};$("#loopFab").onclick=e=>{e.currentTarget.blur();loopToggle();};$("#eloFab").onclick=e=>{e.currentTarget.blur();eloGive(null);};$("#annFab").onclick=e=>{e.currentTarget.blur();annSend();};$("#boostFab").onclick=e=>{e.currentTarget.blur();boostDlg();};
   const fabMin=v=>{S.fabHide=!!v;store.set("settings",S);document.body.classList.toggle("fabmin",!!v);};
-  $("#hideFab").onclick=e=>{e.currentTarget.blur();fabMin(true);toast("Admin buttons hidden. Space still shows the best move. Click the small Admin tab to bring them back.",5200);};
-  $("#showFab").onclick=e=>{e.currentTarget.blur();fabMin(false);};document.body.classList.toggle("fabmin",!!S.fabHide);
+  $("#hideFab").onclick=e=>{e.currentTarget.blur();fabMin(true);};
+  $("#showFab").onclick=e=>{e.currentTarget.blur();fabMin(false);};
+  // it is a menu: picking something, or clicking anywhere else, closes it again
+  document.addEventListener("click",e=>{if(S.fabHide||document.body.classList.contains("full")||$("#fabBox").hidden)return;const inFab=e.target.closest("#fabBox");if(inFab&&!e.target.closest("#fabBox .btn"))return;if(e.target.closest("#showFab"))return;setTimeout(()=>fabMin(true),0);});document.body.classList.toggle("fabmin",!!S.fabHide);
   $("#fSeats").onclick=e=>{const b=e.target.closest("button");if(b){S.fseats[+b.parentElement.dataset.seat]=b.dataset.v;store.set("settings",S);fRender();}};
   $("#fStart").onclick=()=>{fInit();F.mode="game";F.turn=3;F.log=[];fNext();};
   $("#fNew").onclick=async()=>{if(!F.over&&!(await confirmDlg("Start a new four-player game?","The current game will be abandoned.","New game",true)))return;F.tok++;F.mode="setup";fInit();fRender();};
@@ -5932,7 +6035,7 @@ function wire(){
     if(t==="range"){S[k]=+e.target.value;const v=$("#v-"+k);if(v)v.textContent=S[k]+"%";applySettings();}
     else if(t==="color"){S[k]=e.target.value;S.board="custom";applySettings();}});
   document.addEventListener("keydown",e=>{
-    if((e.code==="Space"||e.key===" ")&&S.admin&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!$(".modal")){e.preventDefault();if(!e.repeat)adminKey();return;}
+    if((e.code==="Space"||e.key===" ")&&can("auto")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!$(".modal")){e.preventDefault();if(!e.repeat)adminKey();return;}
     if(e.target.tagName==="INPUT")return;
     if(!$(".modal")){
       if(e.key==="Escape"&&FULL.on){setFull(false);return;}
@@ -5944,14 +6047,14 @@ function wire(){
     if(e.key==="ArrowLeft"){reviewGo(R.idx-1);e.preventDefault();}else if(e.key==="ArrowRight"){reviewGo(R.idx+1);e.preventDefault();}
     else if(e.key==="Home"){reviewGo(0);e.preventDefault();}else if(e.key==="End"){reviewGo(R.rec.moves.length);e.preventDefault();}
   });
-  document.addEventListener("keyup",e=>{if((e.code==="Space"||e.key===" ")&&S.admin&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!$(".modal"))e.preventDefault();});
+  document.addEventListener("keyup",e=>{if((e.code==="Space"||e.key===" ")&&can("auto")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!$(".modal"))e.preventDefault();});
   window.addEventListener("hashchange",show);
   if(window.matchMedia)try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(S.ui==="system")applySettings();});}catch(e){}
 }
 function init(){
   buildShell();brShow();trophyShow();
   const fb=document.createElement("div");fb.id="fullBar";fb.hidden=true;fb.innerHTML=`<button class="btn" id="fbExit">Exit full screen</button><button class="btn" id="fbUndo">Undo</button><button class="btn danger" id="fbResign">Resign</button>`;document.body.appendChild(fb);
-  const fab=document.createElement("div");fab.id="fabBox";fab.hidden=true;fab.innerHTML=`<button id="autoFab" class="btn">Auto play: off</button><button id="loopFab" class="btn">Auto replay: off</button><button id="eloFab" class="btn">Give myself Elo</button><button id="annFab" class="btn">Announce</button><button id="hideFab" class="btn" title="Hide these buttons. Admin stays unlocked.">Hide buttons</button><button id="showFab" class="btn" title="Show the admin buttons" aria-label="Show the admin buttons">Admin</button><button id="hintFab" class="btn primary">Best move</button><button id="lockFab" class="btn" aria-label="Lock admin">${IC.lock}Lock</button>`;document.body.appendChild(fab);
+  const fab=document.createElement("div");fab.id="fabBox";fab.hidden=true;fab.innerHTML=`<button id="autoFab" class="btn">Auto play: off</button><button id="loopFab" class="btn">Auto replay: off</button><button id="eloFab" class="btn">Give myself Elo</button><button id="annFab" class="btn">Announce</button><button id="boostFab" class="btn">Elo boost</button><button id="hideFab" class="btn" title="Close this menu. Your powers stay on.">Close menu</button><button id="showFab" class="btn" title="Show the admin buttons" aria-label="Show the admin buttons">Admin</button><button id="hintFab" class="btn primary">Best move</button><button id="lockFab" class="btn" aria-label="Lock admin">${IC.lock}Lock</button>`;document.body.appendChild(fab);
   HB=new Board($("#homeBoard"),{canMove:sq=>{const p=HG.c.at(sq);return p!==0&&(p&8)===HG.c.turn();},targets:sq=>targetsFor(HG,sq),options:(f,t)=>optionsFor(HG,f,t),
     move:(u,inst)=>pzMove(u,inst)});
   PB=new Board($("#board"),playCtl);
@@ -5961,9 +6064,9 @@ function init(){
   fInit();
   wire();applySettings();
   homeSync(false);syncBoard(PB,P.game,false);
-  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,AUTO,GIFT,MOD,QZ,TN,TROPH,trophyWin,WATCH,LN,LESSONS,BAN,CHAT,chatSend,OX,netOffer,netAnswer,reactSend,MUTE,FXR,FX3D,FXM,Snd,NET,RT,rankFx,rankAfterGame,renderRanks,applySettings};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
+  if(window.__TEMPO_TEST)window.__tempo={P,R,Engine,S,BOTS,AUTO,GIFT,MOD,PASS,BOOST,QZ,TN,TROPH,trophyWin,WATCH,LN,LESSONS,BAN,CHAT,chatSend,OX,netOffer,netAnswer,reactSend,MUTE,FXR,FX3D,FXM,Snd,NET,RT,rankFx,rankAfterGame,renderRanks,applySettings};window.__qz=()=>({want:QZ.want,done:QZ.done,flip:QZ.b&&QZ.b.flip,two:QZ.two,lvl:QL.level,xp:QL.xp,streak:QL.streak,solved:QL.solved,bank:QBANK.m1.length+QBANK.m2.length,busy:QZ.busy});window.__qzForce=()=>{qzFeed();QZ.pending=3;QZ.w.postMessage({m1:2,m2:1});};window.__pzWant=()=>PZ.want;window.__pzDone=()=>PZ.done;window.__pzFlip=()=>HB.flip;
   setTimeout(()=>{try{if(S.fx==="movie"&&S.anim){FXR.init();FX3D.init();}}catch(e){}},2500);
-  Engine.init();if(S.admin)ASF.load();netInit();setInterval(netWatch,2000);
+  Engine.init();if(can("auto"))ASF.load();netInit();setInterval(netWatch,2000);
   setInterval(tick,100);
   show();
 }
