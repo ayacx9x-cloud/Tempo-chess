@@ -2305,7 +2305,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,ntc:"none",variant:"std",size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 93 · 3 Dec";
+const BUILD="Build 94 · 3 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==2){S.admin=false;S.fabHide=false;S.av=2;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -4963,7 +4963,7 @@ function fRender(){
 // ---------- online play (live presence of everyone who has this page open) ----------
 const NET={room:null,state:"off",peers:[],pub:{inv:null,acc:null,dec:null,g:null,rm:null},color:"random",q:"",told:{},gone:0};
 const netMe=()=>NET.peers.find(p=>p.sameTab);
-const netElo=p=>{const e=p&&p.presence?+p.presence.elo:0;return e>=100&&e<=4000?Math.round(e):800;};
+const netElo=p=>{const e=p&&p.presence?+p.presence.elo:0;return e>=1&&e<=9999?Math.round(e):800;};
 const netName=p=>{const n=p&&p.presence&&typeof p.presence.name==="string"?MOD.name(p.presence.name.slice(0,18).trim()):"";return n||"Player";};
 
 // ---------- admin moderation: kick a player out of a game, ban a device from online play ----------
