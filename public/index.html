@@ -1774,6 +1774,7 @@ body.fabmin #fabBox #showFab{opacity:1;padding:9px 14px;font:700 12.5px var(--di
 body.fabmin #fabBox:not([hidden])~#chatDock{bottom:66px}
 @media (max-width:760px){body.fabmin #fabBox:not([hidden])~#chatDock{bottom:130px}body:not(.fabmin):not(.full) #fabBox:not([hidden])~#chatDock{display:none}}
 @media (min-aspect-ratio:1/1){body.full.fabmin #fabBox{width:var(--fs)!important;max-width:180px}body.full.fabmin #fabBox #showFab{width:100%;white-space:normal;line-height:1.15;padding:6px 4px;font-size:10.5px;justify-content:center;text-align:center}}
+.wctl{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,#ff5b5b 50%,var(--hair));background:color-mix(in srgb,#ff5b5b 8%,transparent);font-size:12.5px}.wctl[hidden]{display:none}.wctl b{font:700 13px var(--display);color:#ff8080}.wctl span{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -2305,7 +2306,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"mono",pieces:"soft",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,ntc:"none",variant:"std",size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"none",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 94 · 3 Dec";
+const BUILD="Build 95 · 4 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==2){S.admin=false;S.fabHide=false;S.av=2;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}})();
@@ -2316,8 +2317,8 @@ const RT0=()=>({r:800,rd:250,peak:800,n:0,hist:[800]});
 let RT=Object.assign(RT0(),store.get("rating",{}));
 function glicko(r,rd,ro,rdo,s){const q=Math.LN10/400,g=1/Math.sqrt(1+3*q*q*rdo*rdo/(Math.PI*Math.PI)),E=1/(1+Math.pow(10,-g*(r-ro)/400)),d2=1/(q*q*g*g*E*(1-E)),den=1/(rd*rd)+1/d2;return{r:r+Math.max(-200,Math.min(200,q/den*g*(s-E))),rd:Math.sqrt(1/den)};}
 const myElo=()=>Math.round(RT.r);
-function ratePreview(ro,rdo){return[1,0.5,0].map(s=>Math.round(Math.max(100,glicko(RT.r,RT.rd,ro,rdo,s).r))-myElo());}
-function rateGame(ro,rdo,s){const n=glicko(RT.r,RT.rd,ro,rdo,s),before=myElo();RT.r=Math.max(100,n.r);RT.rd=Math.max(45,n.rd);RT.n++;RT.peak=Math.max(RT.peak,myElo());RT.hist.push(myElo());if(RT.hist.length>200)RT.hist.shift();store.set("rating",RT);return myElo()-before;}
+function ratePreview(ro,rdo){return[1,0.5,0].map(s=>Math.round(Math.max(-9999,Math.min(9999,glicko(RT.r,RT.rd,ro,rdo,s).r)))-myElo());}
+function rateGame(ro,rdo,s){const n=glicko(RT.r,RT.rd,ro,rdo,s),before=myElo();RT.r=Math.max(-9999,Math.min(9999,n.r));RT.rd=Math.max(45,n.rd);RT.n++;RT.peak=Math.max(RT.peak,myElo());RT.hist.push(myElo());if(RT.hist.length>200)RT.hist.shift();store.set("rating",RT);return myElo()-before;}
 const signed=n=>(n>0?"+":n<0?"\u2212":"\u00b1")+Math.abs(n);
 // ---------- passes: an admin can hand a single power to a player without making them a full admin ----------
 const PASS=store.get("passes",{});
@@ -4602,7 +4603,7 @@ function finish(result,reason){
     if(!P.pvp||P.online){
       // admin help counts as a normal rated result, against bots and against people online
       if(P.variant&&P.variant!=="std")P.rec.unrated="variant games are unrated";
-      else{const sc=outcome==="win"?1:outcome==="loss"?0:0.5,be=myElo();if(P.online)rateGame(P.online.elo||800,110,sc);else rateGame(P.bot.elo,0,sc);rankAfterGame(P.rec,be,sc);}
+      else{const sc=outcome==="win"?1:outcome==="loss"?0:0.5,be=myElo();if(P.online)rateGame(typeof P.online.elo==="number"?P.online.elo:800,110,sc);else rateGame(P.bot.elo,0,sc);rankAfterGame(P.rec,be,sc);}
     }else P.rec.unrated="friend game";
     store.set("history",HISTORY);applySettings();
   }
@@ -4963,7 +4964,7 @@ function fRender(){
 // ---------- online play (live presence of everyone who has this page open) ----------
 const NET={room:null,state:"off",peers:[],pub:{inv:null,acc:null,dec:null,g:null,rm:null},color:"random",q:"",told:{},gone:0};
 const netMe=()=>NET.peers.find(p=>p.sameTab);
-const netElo=p=>{const e=p&&p.presence?+p.presence.elo:0;return e>=1&&e<=9999?Math.round(e):800;};
+const netElo=p=>{const e=p&&p.presence?+p.presence.elo:0;return isFinite(e)&&e>=-9999&&e<=9999&&p.presence.elo!=null&&p.presence.elo!==""?Math.round(e):800;};
 const netName=p=>{const n=p&&p.presence&&typeof p.presence.name==="string"?MOD.name(p.presence.name.slice(0,18).trim()):"";return n||"Player";};
 
 // ---------- admin moderation: kick a player out of a game, ban a device from online play ----------
@@ -5013,7 +5014,7 @@ function eloDlg(name){
   });
 }
 function eloApply(amt,from){
-  const before=myElo();RT.r=Math.max(1,Math.min(9999,RT.r+amt));const now=myElo();RT.peak=Math.max(RT.peak,now);RT.hist.push(now);if(RT.hist.length>200)RT.hist.shift();
+  const before=myElo();RT.r=Math.max(-9999,Math.min(9999,RT.r+amt));const now=myElo();RT.peak=Math.max(RT.peak,now);RT.hist.push(now);if(RT.hist.length>200)RT.hist.shift();
   seasonRoll();RT.season.peak=Math.max(RT.season.peak,now);
   const openBefore=SKINS.filter(sk=>rankOf(Math.max(before,RT.peak-0))>=sk[4]).length,a=rankOf(before),b=rankOf(now);
   if(a!==b){RT.ranks.unshift({t:Date.now(),a,b,e:now});if(RT.ranks.length>40)RT.ranks.length=40;}
@@ -5151,7 +5152,12 @@ function liveGames(){
 function watchOpen(gid){WATCH.gid=gid;WATCH.len=-1;WATCH.res="";CHAT.watch=[];WATCH.g.start=null;WATCH.g.reset();netPush();go("watch");setTimeout(watchSync,30);}
 function watchSync(){
   if(!WATCH.gid||!$("#v-watch"))return;
-  if(!WATCH.b)WATCH.b=new Board($("#wBoard"),{canMove:()=>false,targets:()=>new Map(),options:()=>[],move:()=>false});
+  if(!WATCH.b)WATCH.b=new Board($("#wBoard"),{
+    canMove:sq=>{if(!S.admin||!WATCH.gid||WATCH.res)return false;const c=WATCH.g.c,pc=c.at(sq);return !c.status().over&&pc!==0&&(pc&8)===c.turn();},
+    targets:sq=>S.admin?targetsFor(WATCH.g,sq):new Map(),options:(f,t)=>S.admin?optionsFor(WATCH.g,f,t):[],
+    move:u=>{ctlSend(u);return false;}});
+  {const ch=$("#wCtl");if(ch)ch.hidden=!S.admin;}
+  if(WATCH.len<0){WATCH.len=0;syncBoard(WATCH.b,WATCH.g,false);}
   const ps=NET.peers.filter(p=>p.presence&&p.presence.g&&p.presence.g.gid===WATCH.gid),w=ps.find(p=>p.presence.g.c===0),bl=ps.find(p=>p.presence.g.c!==0);
   const side=(p,col)=>p?`<div class="ava" style="background:${col?"#2b2f38":"#f1f1f1"};color:${col?"#fff":"#111"}">${esc(netName(p).charAt(0).toUpperCase())}</div><b>${esc(netName(p))}</b> ${rankBadge(rankOf(netElo(p)),18)} <span class="elo num">${netElo(p)}</span> <span class="muted">${col?"Black":"White"}</span>`:`<span class="muted">${col?"Black":"White"} has left</span>`;
   $("#wTop").innerHTML=side(bl,8);$("#wBot").innerHTML=side(w,0);
@@ -5171,6 +5177,26 @@ function watchSync(){
   $("#wInfo").textContent=watchers+(watchers===1?" person":" people")+" watching · move "+(Math.floor(WATCH.g.moves.length/2)+1);
   const sn=WATCH.g.sans;let h="";for(let i=0;i<sn.length;i+=2)h+=`<span class="wm"><i>${i/2+1}.</i> ${esc(sn[i])}${sn[i+1]?" "+esc(sn[i+1]):""}</span>`;
   const mv=$("#wMoves");mv.innerHTML=h||'<span class="muted">No moves yet.</span>';mv.scrollTop=mv.scrollHeight;
+}
+// admin: play a move in someone else's game from the spectator board
+const CTL={out:null,seen:{},timer:0};
+function ctlSend(u){
+  if(!S.admin||!WATCH.gid)return;const c=WATCH.g.c,m=c.fromUci(u);if(!m)return;
+  const side=c.turn(),pl=NET.peers.find(p=>p.presence&&p.presence.g&&p.presence.g.gid===WATCH.gid&&(p.presence.g.c===0?0:8)===side);
+  if(!pl){toast("That player has left the game.");return;}
+  CTL.out={g:WATCH.gid,u,n:WATCH.g.moves.length,to:pl.peer,t:Date.now()};netPush();toast("Playing "+c.san(m)+" for "+netName(pl)+".");
+  clearTimeout(CTL.timer);CTL.timer=setTimeout(()=>{CTL.out=null;netPush();},15000);
+}
+function ctlCheck(){
+  const me=netMe();if(!me||S.admin||!P.online||P.over||P.fx||P.mode!=="game")return;
+  for(const p of BAN.all){
+    if(p.sameTab)continue;const x=p.presence&&p.presence.x,c=x&&x.ctl;if(!c||!x.ad||c.to!==me.peer||c.g!==P.online.gid||typeof c.t!=="number"||typeof c.u!=="string")continue;
+    const k=p.peer+":"+c.t;if(CTL.seen[k])continue;
+    if(c.n!==P.game.moves.length||P.game.c.turn()!==P.color)continue;
+    CTL.seen[k]=1;if(!/^[a-h][1-8][a-h][1-8][nbrq]?$/.test(c.u))continue;const m=P.game.c.fromUci(c.u);if(!m)continue;const san=P.game.c.san(m);
+    clearPre();if(P.view!=null)viewGo(P.game.moves.length);PB.clearSel();
+    if(playCtl.move(c.u,false))toast("An admin played "+san+" for you.",5000);
+  }
 }
 function liveRender(){
   const el=$("#netLive");if(!el)return;const gs=NET.state==="on"?liveGames():[];
@@ -5397,7 +5423,7 @@ function chatRender(mine){
 function netPush(){
   if(!NET.room)return;
   if(BAN.me){NET.room.presence({name:(MOD.name(S.name||"")||"Guest").slice(0,18),elo:myElo(),inv:null,acc:null,dec:null,g:NET.pub.g&&NET.pub.g.res?NET.pub.g:null,rm:null,ch:null,clr:null,x:{d:DID,bn:1}}).catch(()=>{});return;}
-  const b=NET.pub;NET.room.presence({name:(MOD.name(S.name||"")||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine,clr:CHAT.clr,x:{d:DID,w:WATCH.gid||null,tn:TN.mine,tj:TN.join,tr:TN.rep,ban:S.admin&&BAN.list.length?BAN.list.map(q=>q.d):null,ub:S.admin&&BAN.ub.length?BAN.ub:null,kick:S.admin?BAN.kick:null,gift:can("elo")?GIFT.out:null,ann:can("ann")?ANN.out:null,ad:S.admin?1:null,ps:PASSES.filter(q=>PASS[q[0]]).map(q=>q[0]).join(",")||null,pass:S.admin&&PASSOUT.length?PASSOUT:null,boost:S.admin?BOOST.out:null}}).catch(()=>{});
+  const b=NET.pub;NET.room.presence({name:(MOD.name(S.name||"")||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine,clr:CHAT.clr,x:{d:DID,w:WATCH.gid||null,tn:TN.mine,tj:TN.join,tr:TN.rep,ban:S.admin&&BAN.list.length?BAN.list.map(q=>q.d):null,ub:S.admin&&BAN.ub.length?BAN.ub:null,kick:S.admin?BAN.kick:null,gift:can("elo")?GIFT.out:null,ann:can("ann")?ANN.out:null,ad:S.admin?1:null,ps:PASSES.filter(q=>PASS[q[0]]).map(q=>q[0]).join(",")||null,pass:S.admin&&PASSOUT.length?PASSOUT:null,boost:S.admin?BOOST.out:null,ctl:S.admin?CTL.out:null}}).catch(()=>{});
 }
 // When the site runs on its own server (not inside Claude) the lobby comes from that server: one event stream in, small presence posts out.
 const LOBBY="https://tempo-chess-8m6g.onrender.com/";
@@ -5539,7 +5565,7 @@ function chalBar(){
   el.innerHTML=`<div class="ava" style="background:#f0a04b;color:#3a2206">${esc(netName(from).charAt(0).toUpperCase())}</div><div class="cb-t"><b>${esc(netName(from))}${isAdm(from)?ADM_TAG:""} ${rankBadge(rankOf(netElo(from)),18)} <span class="elo num">${netElo(from)}</span> ${from.presence.inv.re?"wants a rematch":"challenges you"}</b><small>${from.presence.inv.re?"Rematch · ":""}You would play ${from.presence.inv.c?"White":"Black"} · ${ntcName(from.presence.inv.tc)}</small></div><button class="btn primary" data-net="accept" data-peer="${esc(from.peer)}">Accept</button><button class="btn" data-net="decline" data-peer="${esc(from.peer)}">Decline</button>`;
 }
 function netSync(){
-  try{modCheck();giftCheck();annCheck();passCheck();boostCheck();}catch(e){}
+  try{modCheck();giftCheck();annCheck();passCheck();boostCheck();ctlCheck();}catch(e){}
   if(BAN.me){if($("#v-online").classList.contains("on"))netRender();const cb=$("#chalBar");if(cb)cb.remove();return;}
   setTimeout(chalBar,0);setTimeout(chatTake,0);
   const me=netMe();
@@ -5823,6 +5849,7 @@ function buildShell(){
         <div class="board-col"><div class="strip wstrip" id="wTop"></div><div class="board" id="wBoard"></div><div class="strip wstrip" id="wBot"></div></div>
         <div class="card panel">
           <div><div class="status"><i class="led"></i><span id="wStatus"></span></div><div class="muted" id="wInfo" style="font-size:13px;margin:4px 0 0 20px"></div></div>
+          <div class="wctl" id="wCtl" hidden><b>Admin control</b><span>Move a piece for whichever side is to move. The player's board plays it at once.</span></div>
           <div class="wmoves" id="wMoves"></div>
           <div class="gchat"><div class="gc-list" id="wChat" aria-live="polite"></div><form class="gc-form" id="wForm"><input id="wIn" class="txt" maxlength="160" placeholder="Chat with other spectators" autocomplete="off" aria-label="Spectator message"><button class="btn primary" type="submit">Send</button></form></div>
           <div><button class="btn" data-go="online" style="width:100%">Back to the lobby</button></div>
