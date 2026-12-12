@@ -1840,7 +1840,7 @@ body.woodset .board-col{padding:21px}
 body.woodset .board .sq i{color:#d2b48c;font-size:11px;font-weight:600}
 body.woodset .board .sq .cr{left:-14px;top:50%;transform:translate(-50%,-50%);right:auto}
 body.woodset .board .sq .cf{bottom:-15px;left:50%;right:auto;transform:translate(-50%,50%)}
-body.woodset .pc svg{filter:drop-shadow(0 .5cqw .35cqw rgba(0,0,0,.35))}
+body.woodset .pc svg{filter:none}
 body.woodset.lowfx .pc svg{filter:none}
 @media (max-width:760px){body.woodset .board{box-shadow:0 0 0 15px #3a2617,0 0 0 16px #20140c}body.woodset .board-col{padding:16px}body.woodset .board .sq i{font-size:9.5px}body.woodset .board .sq .cr{left:-9px}body.woodset .board .sq .cf{bottom:-9px}}
 @media (min-width:761px){#app .rail .nav .nav-more{display:none}}
@@ -1857,8 +1857,8 @@ body.woodset .board{margin-block:22px}
 <linearGradient id="wdW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset=".6" stop-color="#f4ead8"/><stop offset="1" stop-color="#e2d2b4"/></linearGradient>
 <linearGradient id="wdB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#74706c"/><stop offset=".5" stop-color="#403d3b"/><stop offset="1" stop-color="#1a1918"/></linearGradient>
 <radialGradient id="wdS"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".6" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-<filter id="wd3" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="b"/><feDiffuseLighting in="b" surfaceScale="6.5" diffuseConstant="1.28" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="m"/><feSpecularLighting in="b" surfaceScale="6.5" specularConstant="0.55" specularExponent="22" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="m" in2="SourceAlpha" operator="in" result="m2"/><feMerge><feMergeNode in="m2"/><feMergeNode in="s2"/></feMerge></filter>
-<filter id="wd3b" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="b"/><feDiffuseLighting in="b" surfaceScale="6.5" diffuseConstant="1.3" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="m"/><feSpecularLighting in="b" surfaceScale="6.5" specularConstant="0.75" specularExponent="22" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="m" in2="SourceAlpha" operator="in" result="m2"/><feMerge><feMergeNode in="m2"/><feMergeNode in="s2"/></feMerge></filter>
+<filter id="wd3" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.05" result="b"/><feDiffuseLighting in="b" surfaceScale="5" diffuseConstant="1.28" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="m"/><feSpecularLighting in="b" surfaceScale="5" specularConstant="0.55" specularExponent="22" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="m" in2="SourceAlpha" operator="in" result="m2"/><feMerge><feMergeNode in="m2"/><feMergeNode in="s2"/></feMerge></filter>
+<filter id="wd3b" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.05" result="b"/><feDiffuseLighting in="b" surfaceScale="5" diffuseConstant="1.3" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="m"/><feSpecularLighting in="b" surfaceScale="5" specularConstant="0.75" specularExponent="22" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="m" in2="SourceAlpha" operator="in" result="m2"/><feMerge><feMergeNode in="m2"/><feMergeNode in="s2"/></feMerge></filter>
 </defs></svg>
 <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="app"></div>
@@ -2382,7 +2382,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"wood",pieces:"wood",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,ntc:"none",variant:"std",size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"wood",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 102 · 12 Dec";
+const BUILD="Build 103 · 12 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==2){S.admin=false;S.fabHide=false;S.av=2;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}if(o.pv2!==1){S.pieces="classic";S.pv=3;S.pv2=1;}if(o.wv!==1){S.board="wood";S.pieces="wood";S.frame="wood";S.wv=1;}})();
@@ -2630,7 +2630,10 @@ function pieceSVG(code,set){
   else if(set==="wood"){
     // tournament-style pieces: the standard shapes with an ivory or charcoal shaded body
     const body=w?CB[code].split('fill="#fff"').join('fill="url(#wdW)"').split('stroke="#000"').join('stroke="#2a2019"'):CB[code].split('fill="#000"').join('fill="url(#wdB)"').split('stroke="#000"').join('stroke="#0b0a0a"').split('#ececec').join('#cfcac2');
-    s=`<svg viewBox="2.600 3.800 39.800 39.800"><ellipse cx="23.500" cy="39.700" rx="15.500" ry="3.500" fill="url(#wdS)"/><g filter="url(#${w?"wd3":"wd3b"})">${body.split('stroke-width="1.5"').join('stroke-width="2.15"')}</g></svg>`;
+    const bold=body.split('stroke-width="1.5"').join('stroke-width="2"');
+    // shading goes underneath; the outlines and inner lines are drawn again on top, unfiltered, so every edge stays crisp
+    const lines=bold.replace(/fill="[^"]*"/g,'fill="none"');
+    s=`<svg viewBox="2.600 3.800 39.800 39.800" shape-rendering="geometricPrecision"><ellipse cx="23.500" cy="39.700" rx="15.500" ry="3.500" fill="url(#wdS)"/><g filter="url(#${w?"wd3":"wd3b"})"${w?"":' fill="url(#wdB)"'}>${bold}</g><g fill="none">${lines}</g></svg>`;
   }
   else if(set==="soft"){
     // rounded pieces with real detail: shaded bodies, collars and bands, a jewelled crown for the king and queen, a mane and bridle line for the knight, brickwork on the rook
