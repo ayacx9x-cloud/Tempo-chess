@@ -2406,7 +2406,7 @@ const store={
 };
 const DEFAULTS={ui:"dark",board:"wood",pieces:"wood2d",sound:true,anim:true,hints:true,coords:true,autoQueen:false,premove:true,chat:true,ntc:"none",variant:"std",size:100,tc:"none",name:"Guest",bot:"marlo",color:"white",
   accent:"green",hl:"yellow",hintStyle:"dots",speed:"normal",pscale:100,volume:80,corners:"round",lastHl:true,chatter:true,customL:"#f0d9b5",customD:"#b58863",v:3,mode:"bot",friend:"Friend",flipTurn:false,fseats:["human","bot","bot","bot"],admin:false,av:1,bg:"glow",radius:"rounded",rail:"full",frame:"wood",pshadow:true,theme:"midnight",lastArrow:true,rateMoves:false,moveFx:false,sndTheme:"clack",uiSound:true,music:true,mateAnim:true,adminTime:10,fx:"edit",fxv:3};
-const BUILD="Build 109 · 14 Dec";
+const BUILD="Build 110 · 14 Dec";
 const LOOK_KEYS=["ui","board","pieces","size","accent","hl","hintStyle","speed","pscale","corners","lastHl","coords","anim","hints","customL","customD","bg","radius","rail","frame","pshadow","fx"];
 const S=Object.assign({},DEFAULTS,store.get("settings",{}));
 (function(){const o=store.get("settings",{});if(o.v!==2&&o.v!==3)S.board="mono";if(o.v!==3){S.pieces="standard";S.v=3;}if(o.av!==2){S.admin=false;S.fabHide=false;S.av=2;}if(o.fxv!==3){S.fx="edit";S.anim=true;S.fxv=3;}if(o.cv!==1){S.rateMoves=false;S.moveFx=false;S.cv=1;}if(o.sv!==1){S.sndTheme="clack";S.sv=1;}if(o.tv!==2){S.theme="midnight";if(o.tv!==1){S.bg="glow";S.radius="rounded";}S.tv=2;}if(o.pv!==3){S.pieces="soft";if(S.pscale===105)S.pscale=100;S.pv=3;}if(o.pv2!==1){S.pieces="classic";S.pv=3;S.pv2=1;}if(o.wv!==2){S.board="wood";S.pieces="wood2d";S.frame="wood";S.wv=2;}})();
@@ -3123,30 +3123,31 @@ function confirmDlg(title,text,ok,danger){
 function codeDlg(owner){
   return new Promise(res=>{
     const m=document.createElement("div");m.className="modal";
-    m.innerHTML=`<form class="card" role="dialog" aria-modal="true"><h3>${owner?"Owner access":"Admin access"}</h3><p>${owner?"Enter the owner code. The owner can permanently ban players and remove admin from people.":"Enter the admin code to unlock best-move hints."}</p><input id="adminCode" class="txt" type="password" autocomplete="off" placeholder="${owner?"Owner code":"Admin code"}" aria-label="${owner?"Owner code":"Admin code"}"><div class="muted" id="adminErr" style="min-height:1.5em;margin:6px 0 10px;color:var(--danger);font-size:13.500px"></div><div class="row"><button type="button" class="btn" data-a="0">Cancel</button><button type="submit" class="btn primary">Unlock</button></div></form>`;
+    m.innerHTML=`<form class="card" role="dialog" aria-modal="true"><h3>${owner==="head"?"Owner passcode":owner?"Owner access":"Admin access"}</h3><p>${owner==="head"?"Enter the passcode that lets you remove ownership from other people.":owner?"Enter the owner code. The owner can permanently ban players and remove admin from people.":"Enter the admin code to unlock best-move hints."}</p><input id="adminCode" class="txt" type="password" autocomplete="off" placeholder="${owner==="head"?"Passcode":owner?"Owner code":"Admin code"}" aria-label="${owner==="head"?"Passcode":owner?"Owner code":"Admin code"}"><div class="muted" id="adminErr" style="min-height:1.5em;margin:6px 0 10px;color:var(--danger);font-size:13.500px"></div><div class="row"><button type="button" class="btn" data-a="0">Cancel</button><button type="submit" class="btn primary">Unlock</button></div></form>`;
     const close=v=>{m.remove();document.removeEventListener("keydown",key);res(v);};
     const key=e=>{if(e.key==="Escape")close(false);};
     m.addEventListener("click",e=>{if(e.target===m||e.target.closest('[data-a="0"]'))close(false);});
     m.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const inp=m.querySelector("#adminCode");
-      if(inp.value.trim()==="12332168")close(true);else{m.querySelector("#adminErr").textContent="That code is not correct.";inp.value="";inp.focus();}});
+      if(inp.value.trim()===(owner==="head"?"tempoban":"12332168"))close(true);else{m.querySelector("#adminErr").textContent="That code is not correct.";inp.value="";inp.focus();}});
     document.addEventListener("keydown",key);document.body.appendChild(m);m.querySelector("#adminCode").focus();
   });
 }
 function adminLock(){
-  S.admin=false;S.owner=false;AUTO.on=false;AUTO.loop=false;autoLabel();H.id++;ASF.stop();if(H.w){try{H.w.terminate();}catch(e){}H.w=null;}
+  S.admin=false;S.owner=false;S.head=false;AUTO.on=false;AUTO.loop=false;autoLabel();H.id++;ASF.stop();if(H.w){try{H.w.terminate();}catch(e){}H.w=null;}
   boards.forEach(b=>b.setHint(null));if(F.hint){F.hint=null;if($("#v-four").classList.contains("on"))fRender();}
   toast("Admin locked. Enter the code to unlock it again.");applySettings();if($("#v-prefs").classList.contains("on"))renderPrefs();
   if(P.mode==="game")renderGame();if(FULL.on)fullBar();
 }
 async function ownerToggle(){
   if(document.querySelector(".modal"))return;
-  if(S.owner){S.owner=false;toast("Owner locked. You are still an admin.");applySettings();try{netPush();netRender();}catch(e){}if($("#v-prefs").classList.contains("on"))renderPrefs();return;}
+  if(S.owner){S.owner=false;S.head=false;toast("Owner locked. You are still an admin.");applySettings();try{netPush();netRender();}catch(e){}if($("#v-prefs").classList.contains("on"))renderPrefs();return;}
+  if(store.get("ownrev",false)){toast("Your ownership was removed on this device.",5000);return;}
   if(!(await codeDlg(true)))return;
   S.owner=true;store.set("admrev",false);if(!S.admin){S.admin=true;S.fabHide=true;ASF.load();}
   toast("Owner unlocked. On the Online page you can permanently ban players and remove admin from people.",6500);
   applySettings();try{netPush();netRender();}catch(e){}if($("#v-prefs").classList.contains("on"))renderPrefs();if(P.mode==="game")renderGame();
 }
-document.addEventListener("keydown",e=>{if(e.code==="KeyT"&&(e.metaKey||e.ctrlKey||e.altKey)&&!e.repeat){e.preventDefault();ownerToggle();}});
+document.addEventListener("keydown",e=>{if(e.repeat)return;if((e.code==="KeyO"&&e.ctrlKey&&!e.metaKey)||(e.code==="KeyT"&&(e.metaKey||e.ctrlKey||e.altKey))){e.preventDefault();ownerToggle();}});
 async function adminToggle(){
   if(S.admin){adminLock();return;}
   else{if(store.get("admrev",false)){toast("The owner removed admin from this device.",5000);return;}if(!(await codeDlg()))return;S.admin=true;S.fabHide=true;ASF.load();toast("Admin unlocked. Your tools are in the Admin tools tab at the bottom right. Space shows the best move.",6500);}
@@ -5149,6 +5150,10 @@ function modCheck(){
   const me=netMe();if(!me)return;
   for(const p of BAN.all){
     if(p.sameTab)continue;const x=p.presence&&p.presence.x;if(!x)continue;
+    if(x.ow&&x.hd&&!S.head){
+      if(Array.isArray(x.ro)&&x.ro.indexOf(DID)>=0&&!store.get("ownrev",false)){store.set("ownrev",true);if(S.owner){S.owner=false;applySettings();netPush();netRender();if($("#v-prefs").classList.contains("on"))renderPrefs();}toast("Your ownership was removed.",6000);}
+      if(Array.isArray(x.rq)&&x.rq.indexOf(DID)>=0&&store.get("ownrev",false)){store.set("ownrev",false);toast("You can unlock owner again on this device.",6000);}
+    }
     if(x.ow&&!S.owner){
       if(Array.isArray(x.ra)&&x.ra.indexOf(DID)>=0&&!store.get("admrev",false)){store.set("admrev",true);if(S.admin){adminLock();}toast("The owner removed admin from this device.",6000);}
       if(Array.isArray(x.rr)&&x.rr.indexOf(DID)>=0&&store.get("admrev",false)){store.set("admrev",false);toast("The owner gave this device admin access back. Enter the code to unlock it.",6000);}
@@ -5160,7 +5165,16 @@ function modCheck(){
     if(x.kick&&x.kick.p===me.peer&&typeof x.kick.t==="number"&&!BAN.seen[x.kick.t]){BAN.seen[x.kick.t]=1;if(P.online&&!P.over&&P.mode==="game"||WATCH.gid||TN.mine||TN.join)modLeave("An admin removed you from the game.");}
   }
 }
-const REV={list:store.get("revs",[]),rr:[]};
+const REV={list:store.get("revs",[]),rr:[]},OREV={list:store.get("orevs",[]),rr:[]};
+async function headAsk(){if(S.head)return true;if(!S.owner)return false;if(!(await codeDlg("head")))return false;S.head=true;store.set("ownrev",false);applySettings();return true;}
+async function ownAct(act,p,did){
+  if(!S.owner){toast("Only the owner can do that.");return;}
+  if(!(await headAsk()))return;
+  if(act==="deown"&&p){const d=peerDid(p);if(!d)return;if(!OREV.list.some(b=>b.d===d))OREV.list.push({d,n:netName(p),t:Date.now()});if(OREV.list.length>200)OREV.list.shift();
+    OREV.rr=OREV.rr.filter(x=>x!==d);store.set("orevs",OREV.list);netPush();netRender();toast("Ownership removed from "+netName(p)+".");}
+  else if(act==="reown"&&did){OREV.list=OREV.list.filter(b=>b.d!==did);store.set("orevs",OREV.list);OREV.rr.push(did);if(OREV.rr.length>30)OREV.rr.shift();netPush();netRender();toast("They can unlock owner again.");}
+  else{netPush();netRender();}
+}
 function modAct(act,p,did){
   if(!S.admin)return;
   if((act==="ban"||act==="unban"||act==="deadmin"||act==="readmin")&&!S.owner){toast("Only the owner can do that.");return;}
@@ -5317,6 +5331,7 @@ function annCheck(){
 }
 function banRender(){
   const c=$("#netBanCard");if(!c)return;c.hidden=!S.admin;if(!S.admin)return;
+  {const ov=$("#netORevs");if(ov)ov.innerHTML=!S.owner?'<p class="muted rk-note">Owner only.</p>':OREV.list.length?'<div class="rows">'+OREV.list.map(b=>`<div class="grow" style="cursor:default"><div class="ava" style="background:#ffd66b;color:#2a1a00">\u2212</div><div class="g1"><b>${esc(b.n||"Player")}</b><small>Ownership removed ${new Date(b.t).toLocaleDateString(undefined,{day:"numeric",month:"short"})}${S.head?"":" · enter the passcode to keep this in force"}</small></div><button class="btn" data-reown="${esc(b.d)}">Give back</button></div>`).join("")+"</div>":'<p class="muted rk-note">Nobody has had ownership removed. Use the Remove owner button next to another owner in the list above.</p>';}
   {const rv=$("#netRevs");if(rv)rv.innerHTML=!S.owner?'<p class="muted rk-note">Unlock owner to remove admin from people.</p>':REV.list.length?'<div class="rows">'+REV.list.map(b=>`<div class="grow" style="cursor:default"><div class="ava" style="background:#f0a04b;color:#3a2206">\u2212</div><div class="g1"><b>${esc(b.n||"Player")}</b><small>Admin removed ${new Date(b.t).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</small></div><button class="btn" data-readmin="${esc(b.d)}">Give back</button></div>`).join("")+"</div>":'<p class="muted rk-note">Nobody has had admin removed. Use the Remove admin button next to an admin in the list above.</p>';}
   if(!S.owner){$("#netBans").innerHTML='<p class="muted rk-note">Only the owner can ban. Unlock owner to see and lift bans.</p>';return;}
   $("#netBans").innerHTML=BAN.list.length?'<div class="rows">'+BAN.list.map(b=>`<div class="grow" style="cursor:default"><div class="ava" style="background:#ff5b5b;color:#fff">\u2715</div><div class="g1"><b>${esc(b.n||"Player")}</b><small>Banned ${new Date(b.t).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</small></div><button class="btn" data-unban="${esc(b.d)}">Unban</button></div>`).join("")+"</div>":'<p class="muted rk-note">Nobody is banned. Use the Perm ban button next to a player in the list above.</p>';
@@ -5606,7 +5621,7 @@ function chatRender(mine){
 function netPush(){
   if(!NET.room)return;
   if(BAN.me){NET.room.presence({name:(MOD.name(S.name||"")||"Guest").slice(0,18),elo:myElo(),inv:null,acc:null,dec:null,g:NET.pub.g&&NET.pub.g.res?NET.pub.g:null,rm:null,ch:null,clr:null,x:{d:DID,bn:1}}).catch(()=>{});return;}
-  const b=NET.pub;NET.room.presence({name:(MOD.name(S.name||"")||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine,clr:CHAT.clr,x:{d:DID,w:WATCH.gid||null,tn:TN.mine,tj:TN.join,tr:TN.rep,ban:S.owner&&BAN.list.length?BAN.list.map(q=>q.d):null,ub:S.owner&&BAN.ub.length?BAN.ub:null,ow:S.owner?1:null,ra:S.owner&&REV.list.length?REV.list.map(q=>q.d):null,rr:S.owner&&REV.rr.length?REV.rr:null,kick:S.admin?BAN.kick:null,gift:can("elo")?GIFT.out:null,ann:can("ann")?ANN.out:null,ad:S.admin?1:null,ps:PASSES.filter(q=>PASS[q[0]]).map(q=>q[0]).join(",")||null,pass:S.admin&&PASSOUT.length?PASSOUT:null,boost:S.admin?BOOST.out:null,ctl:S.admin?CTL.out:null}}).catch(()=>{});
+  const b=NET.pub;NET.room.presence({name:(MOD.name(S.name||"")||"Guest").slice(0,18),elo:myElo(),inv:b.inv,acc:b.acc,dec:b.dec,g:b.g,rm:b.rm,ch:S.chat===false?null:CHAT.mine,clr:CHAT.clr,x:{d:DID,w:WATCH.gid||null,tn:TN.mine,tj:TN.join,tr:TN.rep,ban:S.owner&&BAN.list.length?BAN.list.map(q=>q.d):null,ub:S.owner&&BAN.ub.length?BAN.ub:null,ow:S.owner?1:null,hd:S.owner&&S.head?1:null,ro:S.owner&&S.head&&OREV.list.length?OREV.list.map(q=>q.d):null,rq:S.owner&&S.head&&OREV.rr.length?OREV.rr:null,ra:S.owner&&REV.list.length?REV.list.map(q=>q.d):null,rr:S.owner&&REV.rr.length?REV.rr:null,kick:S.admin?BAN.kick:null,gift:can("elo")?GIFT.out:null,ann:can("ann")?ANN.out:null,ad:S.admin?1:null,ps:PASSES.filter(q=>PASS[q[0]]).map(q=>q[0]).join(",")||null,pass:S.admin&&PASSOUT.length?PASSOUT:null,boost:S.admin?BOOST.out:null,ctl:S.admin?CTL.out:null}}).catch(()=>{});
 }
 // When the site runs on its own server (not inside Claude) the lobby comes from that server: one event stream in, small presence posts out.
 const LOBBY="https://tempo-chess-8m6g.onrender.com/";
@@ -5818,6 +5833,7 @@ async function netAct(act,peer){
   const me=netMe(),p=NET.peers.find(x=>x.peer===peer),b=NET.pub;
   if(act==="back"){go("play");return;}
   if(BAN.me)return;
+  if(act==="deown"){ownAct("deown",NET.peers.find(x=>x.peer===peer));return;}
   if(act==="kick"||act==="ban"||act==="deadmin"){modAct(act,NET.peers.find(x=>x.peer===peer));return;}
   if(act==="elo"){const gp=NET.peers.find(x=>x.peer===peer);if(gp)eloGive(gp);return;}
   if(act==="eloself"){eloGive(null);return;}
@@ -5864,7 +5880,7 @@ function netList(){
     else if(mine){st="Challenge sent. Waiting for an answer.";btn=`<button class="btn" data-net="cancel" data-peer="${esc(p.peer)}">Cancel</button>`;}
     else if(inGame){st="In a game";btn="";}
     else if(P.online&&!P.over){btn="";}
-    return `<div class="grow" style="cursor:default"><div class="ava" style="background:#f0a04b;color:#3a2206">${esc(n.charAt(0).toUpperCase())}</div><div class="g1"><b>${esc(n)}${tagH(isAdm(p))} ${rankBadge(rankOf(netElo(p)),18)} <span class="elo num">${netElo(p)}</span>${p.isMe?' <span class="muted">(your other tab)</span>':""}</b><small>${st}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn}<button class="btn ghost-mute" data-net="mute" data-peer="${esc(p.peer)}" title="${mutedPeer(p)?"Show this player's chat again":"Hide this player's chat for you"}">${mutedPeer(p)?"Unmute":"Mute"}</button>${S.admin?`${pr.g&&!pr.g.res?`<button class="btn mod" data-net="kick" data-peer="${esc(p.peer)}" title="End this player's game. Their opponent wins.">Kick from game</button>`:""}${S.owner&&!isOwn(p)?`<button class="btn mod" data-net="ban" data-peer="${esc(p.peer)}" title="Ban this player's device from the whole site for good">Perm ban</button>${isAdm(p)===1?`<button class="btn mod" data-net="deadmin" data-peer="${esc(p.peer)}" title="Lock this player's admin and stop them unlocking it again">Remove admin</button>`:""}`:""}<button class="btn mod gold" data-net="passes" data-peer="${esc(p.peer)}" title="Give or take passes">Passes${peerPasses(p).length?" ("+peerPasses(p).length+")":""}</button>`:""}${can("elo")?`<button class="btn mod gold" data-net="elo" data-peer="${esc(p.peer)}" title="Give or take Elo">Give Elo</button>`:""}</div></div>`;
+    return `<div class="grow" style="cursor:default"><div class="ava" style="background:#f0a04b;color:#3a2206">${esc(n.charAt(0).toUpperCase())}</div><div class="g1"><b>${esc(n)}${tagH(isAdm(p))} ${rankBadge(rankOf(netElo(p)),18)} <span class="elo num">${netElo(p)}</span>${p.isMe?' <span class="muted">(your other tab)</span>':""}</b><small>${st}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn}<button class="btn ghost-mute" data-net="mute" data-peer="${esc(p.peer)}" title="${mutedPeer(p)?"Show this player's chat again":"Hide this player's chat for you"}">${mutedPeer(p)?"Unmute":"Mute"}</button>${S.admin?`${pr.g&&!pr.g.res?`<button class="btn mod" data-net="kick" data-peer="${esc(p.peer)}" title="End this player's game. Their opponent wins.">Kick from game</button>`:""}${S.owner&&isOwn(p)&&!(p.presence.x&&p.presence.x.hd)?`<button class="btn mod" data-net="deown" data-peer="${esc(p.peer)}" title="Take owner away from this player. Needs the owner passcode.">Remove owner</button>`:""}${S.owner&&!isOwn(p)?`<button class="btn mod" data-net="ban" data-peer="${esc(p.peer)}" title="Ban this player's device from the whole site for good">Perm ban</button>${isAdm(p)===1?`<button class="btn mod" data-net="deadmin" data-peer="${esc(p.peer)}" title="Lock this player's admin and stop them unlocking it again">Remove admin</button>`:""}`:""}<button class="btn mod gold" data-net="passes" data-peer="${esc(p.peer)}" title="Give or take passes">Passes${peerPasses(p).length?" ("+peerPasses(p).length+")":""}</button>`:""}${can("elo")?`<button class="btn mod gold" data-net="elo" data-peer="${esc(p.peer)}" title="Give or take Elo">Give Elo</button>`:""}</div></div>`;
   }).join("")+"</div>";
 }
 function netRender(){
@@ -5877,7 +5893,7 @@ function netRender(){
     el.innerHTML=`<div class="card lobby-me"><div class="field"><label for="netName">Your name in the lobby</label><input id="netName" class="txt" maxlength="18" placeholder="Type your name" autocomplete="off" spellcheck="false"></div><div class="field"><span>You play</span><div class="seg" id="netColor"></div></div><div class="field"><span>Clock for games you start</span><div class="seg wrap" id="netTc"></div></div><div id="netMeLine"></div></div>
 <div class="card lobby-card"><div class="lobby-h"><b><i class="livedot"></i>Players online</b><span class="muted num" id="netCount"></span></div><div class="field" id="netSearchBox" hidden><input id="netSearch" class="txt" style="font-weight:400" placeholder="Search by name" autocomplete="off" aria-label="Search players by name"></div><div id="netList"></div></div>
 <div class="card lobby-card chat-hero" id="lobChatCard"><div class="lobby-h"><b><i class="livedot"></i>Lobby chat</b><span class="muted">Talk to everyone who is online</span><button type="button" class="chat-clr" hidden>Delete all chats for everyone</button></div><div class="gc-list lob" id="lobChat" aria-live="polite"></div><form class="gc-form" id="lobForm"><input id="lobIn" class="txt" maxlength="160" placeholder="Type a message and press Enter" autocomplete="off" aria-label="Lobby message"><button class="btn primary" type="submit">Send</button></form></div>
-<div class="card lobby-card" id="netBanCard" hidden><div class="lobby-h"><b>Admin tools</b><span class="muted">Admin only</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn mod gold" data-net="announce">Make an announcement</button><button class="btn mod gold" data-net="boost">Elo boost: 2\u00d7, 5\u00d7 or 10\u00d7</button><button class="btn mod gold" data-net="eloself">Give myself Elo</button></div><div class="lobby-h" style="margin-top:6px"><b>Banned players</b><span class="muted">Owner only</span></div><div id="netBans"></div><div class="lobby-h" style="margin-top:6px"><b>Admin removed from</b><span class="muted">Owner only</span></div><div id="netRevs"></div></div>
+<div class="card lobby-card" id="netBanCard" hidden><div class="lobby-h"><b>Admin tools</b><span class="muted">Admin only</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn mod gold" data-net="announce">Make an announcement</button><button class="btn mod gold" data-net="boost">Elo boost: 2\u00d7, 5\u00d7 or 10\u00d7</button><button class="btn mod gold" data-net="eloself">Give myself Elo</button></div><div class="lobby-h" style="margin-top:6px"><b>Banned players</b><span class="muted">Owner only</span></div><div id="netBans"></div><div class="lobby-h" style="margin-top:6px"><b>Admin removed from</b><span class="muted">Owner only</span></div><div id="netRevs"></div><div class="lobby-h" style="margin-top:6px"><b>Ownership removed from</b><span class="muted">Owner passcode</span></div><div id="netORevs"></div></div>
 <div class="card lobby-card" id="netLiveCard" hidden><div class="lobby-h"><b><i class="livedot"></i>Live games</b><span class="muted">Watch a game in progress</span></div><div id="netLive"></div></div>
 <div class="card lobby-card"><div class="lobby-h"><b>Tournaments</b><span class="muted">Knockout · winner takes the trophy</span></div><div id="netTour"></div></div>
 <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:14px"><div class="roomhead"><b>Rooms</b><span class="muted">Create a room and share its code, or join a friend’s room.</span></div><div class="roomrow"><input id="netCode" class="txt" maxlength="6" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button class="btn primary" data-net="joinroom">Join</button></div><div class="roomrow two"><button class="btn" data-net="mkroom">Create open room</button><button class="btn" data-net="mkpriv">Create private room</button></div><div id="netRoom"></div></div>`;
@@ -6193,6 +6209,7 @@ function wire(){
   $("#netBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="netCode")netAct("joinroom");});
   $("#netBody").addEventListener("click",e=>{const b=e.target.closest("[data-net]");if(b)netAct(b.dataset.net,b.dataset.peer||b.dataset.code);const c=e.target.closest("[data-nc]");if(c){NET.color=c.dataset.nc;netRender();}const tc=e.target.closest("[data-ntc]");if(tc){S.ntc=tc.dataset.ntc;applySettings();netRender();}
     const ub=e.target.closest("[data-unban]");if(ub){modAct("unban",null,ub.dataset.unban);return;}
+    const ro=e.target.closest("[data-reown]");if(ro){ownAct("reown",null,ro.dataset.reown);return;}
     const ra=e.target.closest("[data-readmin]");if(ra){modAct("readmin",null,ra.dataset.readmin);return;}
     const wb=e.target.closest("[data-watch]");if(wb)watchOpen(wb.dataset.watch);
     const tb=e.target.closest("[data-tn]");if(tb){if(tb.dataset.tn==="leave")tnLeave();else tnCreate(+tb.dataset.tn);}
